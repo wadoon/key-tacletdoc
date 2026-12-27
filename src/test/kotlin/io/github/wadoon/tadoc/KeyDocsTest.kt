@@ -1,5 +1,6 @@
 package io.github.wadoon.tadoc
 
+import io.github.wadoon.tadoc.scripts.ScriptDocModule
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -78,5 +79,45 @@ class VarcondJsonPageTest {
         assertEquals("varcond.html", s.url)
         assertTrue(s.href.endsWith("#VARCOND-_NOTFREEIN"), s.href)
         assertTrue(s.title?.startsWith("Class contains a pair") == true, "title: ${s.title}")
+    }
+}
+
+class ScriptJsonPageTest {
+    private fun render(): String {
+        val index = Index()
+        val module = ScriptDocModule(index, HashMap())
+        val f = java.nio.file.Files.createTempFile("scripts", ".html").toFile()
+        module.page(f).manifest()
+        return f.readText()
+    }
+
+    @Test
+    fun `commands render grouped by category with anchors`() {
+        val html = render()
+        assertTrue(html.contains("id=\"SCRIPT_COMMAND-auto\""), "missing auto anchor")
+        assertTrue(html.contains("id=\"SCRIPT_COMMAND-echo\""))
+        for (cat in listOf("Control", "Fundamental", "Internal", "JML")) {
+            assertTrue(html.contains(">${cat}<") || html.contains(cat), "missing category $cat")
+        }
+        assertTrue(html.contains("The message to be printed"), "parameter description missing")
+        assertTrue(html.contains("AutoCommand invokes the automatic strategy"))
+    }
+
+    @Test
+    fun `deprecated commands are marked`() {
+        val html = render()
+        val section = html.substringAfter("id=\"SCRIPT_COMMAND-axiom\"").substringBefore("</section>")
+        assertTrue(section.contains("Deprecated", ignoreCase = true), "axiom lacks deprecated marker")
+        val echo = html.substringAfter("id=\"SCRIPT_COMMAND-echo\"").substringBefore("</section>")
+        assertFalse(echo.contains("Deprecated"), "echo is not deprecated")
+    }
+
+    @Test
+    fun `command symbols are indexed`() {
+        val index = Index()
+        ScriptDocModule(index, HashMap()).addToIndex()
+        val auto = index.first { it.displayName == "auto" }
+        assertEquals("scripts.html", auto.url)
+        assertTrue(auto.href.endsWith("SCRIPT_COMMAND-auto"), auto.href)
     }
 }

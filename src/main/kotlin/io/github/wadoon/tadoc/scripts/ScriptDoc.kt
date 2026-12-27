@@ -19,10 +19,13 @@
 package io.github.wadoon.tadoc.scripts
 
 import de.uka.ilkd.key.macros.ProofMacro
-import de.uka.ilkd.key.scripts.ProofScriptCommand
 import io.github.wadoon.tadoc.DefaultPage
 import io.github.wadoon.tadoc.Index
-import io.github.wadoon.tadoc.Markdown.markdown
+import io.github.wadoon.tadoc.KeyDocEntry
+import io.github.wadoon.tadoc.KeyDocs
+import io.github.wadoon.tadoc.KeyDocsSource
+import io.github.wadoon.tadoc.KeySignature
+import io.github.wadoon.tadoc.Markdown
 import io.github.wadoon.tadoc.Symbol
 import io.github.wadoon.tadoc.UsageIndex
 import kotlinx.html.*
@@ -32,28 +35,28 @@ import java.util.*
 class ScriptDocModule(
     val index: Index,
     val usageIndex: UsageIndex,
+    val commands: List<KeyDocEntry>,
 ) {
-    val commands = ServiceLoader.load(ProofScriptCommand::class.java).toList()
+    constructor(index: Index, usageIndex: UsageIndex) :
+        this(index, usageIndex, KeyDocs.load(KeyDocsSource()).scriptCommands)
 
     fun page(target: File) = ScriptDoc(target, index, commands)
 
     fun addToIndex() {
         commands.forEach {
-            index += it.indexSymbol()
+            index += Symbol.scriptCommand(it.name, it.category)
         }
     }
 }
 
-private fun ProofScriptCommand.indexSymbol() = Symbol.scriptCommand(this.name, this.category)
-
 class ScriptDoc(
     target: File,
     index: Index,
-    val commands: List<ProofScriptCommand>,
+    val commands: List<KeyDocEntry>,
 ) : DefaultPage(target, "Reference for Proof Scripts", index) {
     override fun content(div: DIV) {
         div.writePreamble()
-        div.writeCommand()
+        div.writeCommands()
         div.writeMacros()
     }
 
@@ -67,12 +70,11 @@ class ScriptDoc(
                     """
                     .synopsis { background: lightgray; }
                     .doc { border-left: solid .5in orange; padding-left:1ex;}
+                    .deprecated { color: #a00; font-weight: bold; }
                     """.trimIndent()
             }
         }
     }
-
-    private val FORBBIDEN_COMMANDS = setOf("exit", "focus", "javascrpt", "leave", "let")
 
     private fun DIV.writeMacros() {
         val macros =
@@ -96,56 +98,44 @@ class ScriptDoc(
         }
     }
 
-    private fun SECTION.helpForCommand(c: ProofScriptCommand) {
+    private fun SECTION.helpForCommand(c: KeyDocEntry) {
         h3 { +c.name }
+        if (c.deprecated) {
+            p("deprecated") { +"Deprecated — this command may be removed soon." }
+        }
         div {
-            div("synopsis") {
-                code {
-                    +c.name
-                    for (a in c.arguments) {
-                        +" "
-                        if (a.isFlag) {
-                            +"[${a.name}]"
-                        } else {
-                            val arg =
-                                if (a.name.startsWith("#")) {
-                                    "<${a.type.simpleName.uppercase(Locale.getDefault())}>"
-                                } else {
-                                    "${a.name}=<${a.type.simpleName.uppercase(Locale.getDefault())}>"
-                                }
-                            if (!a.isRequired) {
-                                +"[$arg]"
-                            } else {
-                                +arg
-                            }
-                        }
-                    }
-                }
+            for (sig in c.signatures) {
+                div("synopsis") { code { synopsis(c.name, sig) } }
             }
-            div {
-                details {
-                    summary { +"Documentation" }
-                    div("doc") {
-                        markdown(c.documentation)
+            if (c.documentation.isNotBlank()) {
+                div {
+                    details {
+                        summary { +"Documentation" }
+                        div("doc") { unsafe { +Markdown.render(c.documentation) } }
                     }
                 }
             }
 
-            p {
-                h4 { +"Arguments:" }
-                ul {
-                    for (a in c.arguments) {
-                        li {
-                            div {
-                                code { +"${a.name} : ${a.type.simpleName.uppercase()}" }
-
-                                if (a.isRequired) {
-                                    +" ("
-                                    b { +"required" }
-                                    +")"
+            val params = c.signatures.flatMap { it.parameters }.distinctBy { it.name to it.type }
+            if (params.isNotEmpty()) {
+                p {
+                    h4 { +"Arguments:" }
+                    ul {
+                        for (a in params) {
+                            li {
+                                div {
+                                    code { +"${a.name} : ${a.type}" }
+                                    if (a.required) {
+                                        +" ("
+                                        b { +"required" }
+                                        +")"
+                                    }
+                                    if (a.varargs) {
+                                        +" (varargs)"
+                                    }
                                 }
+                                div { +(a.description.ifBlank { " not available" }) }
                             }
-                            div { +(a.documentation.ifBlank { " not available" }) }
                         }
                     }
                 }
@@ -153,15 +143,43 @@ class ScriptDoc(
         }
     }
 
-    private fun DIV.writeCommand() {
-        commands.sortedWith(Comparator.comparing { it.name })
+    private fun synopsis(
+        name: String,
+        sig: KeySignature,
+    ): String {
+        val parts =
+            sig.parameters.map { a ->
+                val arg = "${a.name}: ${a.type}"
+                when {
+                    a.varargs -> "<$arg...>"
+                    !a.required -> "[$arg]"
+                    else -> arg
+                }
+            }
+        return if (parts.isEmpty()) name else "$name ${parts.joinToString(" ")}"
+    }
+
+    private fun DIV.writeCommands() {
+        val byCategory =
+            commands
+                .filter { it.name !in FORBBIDEN_COMMANDS }
+                .groupBy { it.category ?: "Other" }
+                .toSortedMap()
         div {
             h2 { +"Commands" }
-            for (t in commands) {
-                if (t.name !in FORBBIDEN_COMMANDS) {
-                    section { this.helpForCommand(t) }
+            for ((category, cmds) in byCategory) {
+                h3 { +category }
+                for (t in cmds.sortedBy { it.name }) {
+                    section {
+                        id = "SCRIPT_COMMAND-${t.name}"
+                        helpForCommand(t)
+                    }
                 }
             }
         }
+    }
+
+    companion object {
+        private val FORBBIDEN_COMMANDS = setOf("exit", "focus", "javascrpt", "leave", "let")
     }
 }
