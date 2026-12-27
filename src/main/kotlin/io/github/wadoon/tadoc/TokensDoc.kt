@@ -85,6 +85,18 @@ fun literalToSymbolic(): (String) -> String? {
     return { map[it] }
 }
 
+/** First sentence of a token entry body; prefers the **Semantics** paragraph. */
+fun firstSentence(body: String?): String? {
+    if (body == null) return null
+    val text =
+        body
+            .replace(Regex("<[^>]+>"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    val semantics = text.substringAfter("**Semantics:**", text).trim()
+    return Regex("[.!?](\\s|\$)").find(semantics)?.let { semantics.substring(0, it.range.first + 1).trim() } ?: semantics.take(120)
+}
+
 class TokenDocModule(
     val index: Index,
     val usageIndex: UsageIndex,
@@ -106,14 +118,7 @@ class TokenDocModule(
         index.removeAll { it is TokenSymbol }
         for ((_, sym) in byType) {
             val body = titles[sym.displayName]
-            val title =
-                body
-                    ?.replace(Regex("<[^>]+>"), " ")
-                    ?.replace(Regex("\\s+"), " ")
-                    ?.trim()
-                    ?.let { text ->
-                        Regex("[.!?](\\s|\$)").find(text)?.let { text.substring(0, it.range.first + 1) } ?: text.take(120)
-                    }
+            val title = firstSentence(body)
             index += TokenSymbol(sym.displayName, sym.tokenType, title)
         }
     }

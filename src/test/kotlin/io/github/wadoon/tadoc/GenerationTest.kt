@@ -78,10 +78,10 @@ class GenerationTest {
     }
 
     @Test
-    fun `grammar token links target the new key-docs site`() {
+    fun `grammar token links target the integrated token reference`() {
         val html = File(generate(), "map.html").readText()
-        assertTrue(html.contains("key-docs/user/language/key-grammar/#Token-"))
-        assertTrue(!html.contains("key-project.org/docs/grammar/"))
+        assertTrue(html.contains("tokens.html#Token-"))
+        assertTrue(!html.contains("key-docs/user/language/key-grammar"))
     }
 
     @Test
