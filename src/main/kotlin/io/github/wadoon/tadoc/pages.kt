@@ -56,8 +56,8 @@ abstract class DefaultPage(
                     title(pageTitle)
                     styleLink("pure.min.css")
                     styleLink("grid-responsive-min.css")
-                    styleLink("style.css")
-                    script(src = "search.js") { defer = true }
+                    styleLink("style.css?v=${staticVersion("style.css")}")
+                    script(src = "search.js?v=${staticVersion("search.js")}") { defer = true }
                 }
                 body {
                     div("pure-g") {
@@ -249,6 +249,19 @@ class UsageIndexFile(
 /** Maps a rule file that is shipped inside the key.core resources to its
  * location on the main branch of the KeY GitHub repository; returns `null`
  * for sources that do not live in the KeY resources tree. */
+/** Content hash of a bundled static asset, used as cache-busting version
+ * parameter so browsers refetch changed assets after a redeployment. */
+fun staticVersion(name: String): String =
+    staticVersions.computeIfAbsent(name) { n ->
+        val bytes =
+            DocumentationFile::class.java.getResourceAsStream("/static/$n")?.use { it.readBytes() }
+                ?: ByteArray(0)
+        val digest = java.security.MessageDigest.getInstance("MD5").digest(bytes)
+        digest.take(4).joinToString("") { "%02x".format(it) }
+    }
+
+private val staticVersions = HashMap<String, String>()
+
 /** Removes the common leading indentation of all continuation lines, so that
  * doc comments written with deep indentation do not turn into markdown code
  * blocks. Blank lines and the first line are left untouched. */

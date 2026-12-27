@@ -36,7 +36,7 @@ class GenerationTest {
         val html = File(generate(), "index.html").readText()
         assertTrue(html.contains("""id="search""""))
         assertTrue(html.contains("""id="search-results""""))
-        assertTrue(html.contains("""src="search.js""""))
+        assertTrue(html.contains("""src="search.js?v="""))
     }
 
     @Test
@@ -82,6 +82,13 @@ class GenerationTest {
         val html = File(generate(), "map.html").readText()
         assertTrue(html.contains("key-docs/user/language/key-grammar/#Token-"))
         assertTrue(!html.contains("key-project.org/docs/grammar/"))
+    }
+
+    @Test
+    fun `static assets are cache-busted`() {
+        val html = File(generate(), "map.html").readText()
+        assertTrue(html.contains(Regex("style\\.css\\?v=[0-9a-f]{8}")), "style.css not cache-busted")
+        assertTrue(html.contains(Regex("search\\.js\\?v=[0-9a-f]{8}")), "search.js not cache-busted")
     }
 
     @Test
