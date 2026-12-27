@@ -33,6 +33,7 @@ private val sampleMd =
         Comparison.
         """.trimIndent()
 
+class TokensDocTest {
     private fun parse() =
         parseTokensDoc(sampleMd) { literal -> if (literal == "\\find") "FIND" else null }
 
