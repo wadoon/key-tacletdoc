@@ -1,0 +1,47 @@
+/* key-tools are extension for the KeY theorem prover.
+ * Copyright (C) 2021  Alexander Weigl
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * For the complete terms of the GNU General Public License, please see this URL:
+ * http://www.gnu.org/licenses/gpl-2.0.html
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+package io.github.wadoon.tadoc
+
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.io.File
+import java.nio.file.Files
+
+class GenerationTest {
+    private fun generate(): File {
+        val dir = Files.createTempDirectory("tadoc-gen").toFile()
+        Tadoc.main(arrayOf("-o", dir.absolutePath, "src/test/resources/map.key"))
+        return dir
+    }
+
+    @Test
+    fun `pages carry search box, results div and script`() {
+        val html = File(generate(), "index.html").readText()
+        assertTrue(html.contains("""id="search""""))
+        assertTrue(html.contains("""id="search-results""""))
+        assertTrue(html.contains("""src="search.js""""))
+    }
+
+    @Test
+    fun `sidebar nav uses collapsible details groups`() {
+        val html = File(generate(), "map.html").readText()
+        assertTrue(html.contains("<details"))
+        assertTrue(html.contains("<summary>"))
+    }
+}

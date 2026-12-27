@@ -57,6 +57,7 @@ abstract class DefaultPage(
                     styleLink("pure.min.css")
                     styleLink("grid-responsive-min.css")
                     styleLink("style.css")
+                    script(src = "search.js") { defer = true }
                 }
                 body {
                     div("pure-g") {
@@ -80,7 +81,16 @@ abstract class DefaultPage(
                 h1("brand-title") { +brandTitle }
                 h2("brand-tagline") { +tagLine }
 
-                span { +"Generated from version: $GIT_VERSION on ${Date()}" }
+                span { +"built from $GIT_VERSION · ${java.time.LocalDate.now()}" }
+
+                input(type = InputType.search, name = "search") {
+                    id = "search"
+                    placeholder = "Search ( / )"
+                    attributes["autocomplete"] = "off"
+                }
+                div {
+                    id = "search-results"
+                }
 
                 nav("nav") {
                     ul("nav-list") {
@@ -109,8 +119,11 @@ abstract class DefaultPage(
                 .filter { it.type != Symbol.Type.FILE && it.type != Symbol.Type.EXTERNAL }
                 .groupBy { it.type }
         cat.forEach { c ->
-            li {
-                +c.key.navigationTitle
+            details {
+                if (c.value.any { it.href == self || it.url == self }) {
+                    open = true
+                }
+                summary { +c.key.navigationTitle }
                 ul {
                     c.value.sortedBy { it.displayName }.forEach {
                         li { a(it.href) { +it.displayName } }
@@ -360,7 +373,7 @@ class FileVisitor(
     }
 
     override fun visitTransform_decls(ctx: JavaKeYParser.Transform_declsContext?) {
-        tagConsumer.h2 { +"Transfomers" }
+        tagConsumer.h2 { +"Transformers" }
         super.visitTransform_decls(ctx)
     }
 
