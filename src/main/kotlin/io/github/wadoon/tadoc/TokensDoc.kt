@@ -37,7 +37,10 @@ fun parseTokensDoc(
 
     fun flushEntry() {
         val lit = entryLiteral ?: return
-        entries += TokenEntry(lit, resolve(lit), entryBody.toString().trim())
+        // a heading may name several tokens ("### \isReference, \isReferenceArray")
+        for (single in lit.split(", ").map { it.trim() }.filter { it.isNotEmpty() }) {
+            entries += TokenEntry(single, resolve(single), entryBody.toString().trim())
+        }
         entryLiteral = null
         entryBody = StringBuilder()
     }
@@ -78,10 +81,41 @@ fun literalToSymbolic(): (String) -> String? {
     val lexer = JavaKeYLexer(CharStreams.fromString(""))
     val map = HashMap<String, String>()
     for (t in 0..lexer.vocabulary.maxTokenType) {
-        val literal = lexer.vocabulary.getLiteralName(t)?.trim('\'') ?: continue
         val symbolic = lexer.vocabulary.getSymbolicName(t) ?: continue
+        val literal = lexer.vocabulary.getLiteralName(t)?.trim('\'') ?: symbolic
         map.putIfAbsent(literal, symbolic)
     }
+    // tokens without a lexer literal name, keyed by their source spelling;
+    // \modality's literal is registered on the unused MODAILITYGENERIC4 type
+    map["\\modality"] = "MODALITY"
+    map.putIfAbsent("\\forall", "FORALL")
+    map.putIfAbsent("\\exists", "EXISTS")
+    map.putIfAbsent("|", "OR")
+    map.putIfAbsent("&", "AND")
+    map.putIfAbsent("!", "NOT")
+    map.putIfAbsent("->", "IMP")
+    map.putIfAbsent("<->", "EQV")
+    map.putIfAbsent("==>", "SEQARROW")
+    map.putIfAbsent("!=", "NOT_EQUALS")
+    map.putIfAbsent(">=", "GREATEREQUAL")
+    map.putIfAbsent("<=", "LESSEQUAL")
+    map.putIfAbsent("||", "PARALLEL")
+    map.putIfAbsent("()", "EMPTYBRACKETS")
+    map.putIfAbsent("<[", "OPENTYPEPARAMS")
+    map.putIfAbsent("]>", "CLOSETYPEPARAMS")
+    map.putIfAbsent("..", "DOTRANGE")
+    map.putIfAbsent("'", "PRIMES")
+    map.putIfAbsent("\\issubtype", "ISSUBTYPE")
+    map.putIfAbsent("«", "LGUILLEMETS")
+    map.putIfAbsent("»", "RGUILLEMETS")
+    map.putIfAbsent("≼", "UTF_PRECEDES")
+    map.putIfAbsent("∈", "UTF_IN")
+    map.putIfAbsent("∅", "UTF_EMPTY")
+    map.putIfAbsent("∪", "UTF_UNION")
+    map.putIfAbsent("∩", "UTF_INTERSECT")
+    map.putIfAbsent("⊆", "UTF_SUBSET_EQ")
+    map.putIfAbsent("⊑", "UTF_SUBSEQ")
+    map.putIfAbsent("∖", "UTF_SETMINUS")
     return { map[it] }
 }
 
@@ -133,7 +167,7 @@ val excludedTokens: Set<String> =
         "modDiamond", "modGeneric", "modBox", "modBoxBox", "modString", "modChar",
         "modComment", "modLineComment", "docComment",
     ) +
-        setOf("MODALITY", "MODALITYD", "MODALITYB", "MODALITYBB", "MODALITYG") +
+        setOf("MODALITYD", "MODALITYB", "MODALITYBB", "MODALITYG") +
         setOf("MODAILITYGENERIC1", "MODAILITYGENERIC2", "MODAILITYGENERIC3", "MODAILITYGENERIC4",
             "MODAILITYGENERIC5", "MODAILITYGENERIC6", "MODAILITYGENERIC7") +
         setOf("MODALITYD_END", "MODALITYD_STRING", "MODALITYD_CHAR", "MODALITYD_LINE_COMMENT",

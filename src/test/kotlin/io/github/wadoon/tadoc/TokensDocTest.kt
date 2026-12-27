@@ -83,13 +83,48 @@ class TokenIndexTest {
     }
 }
 
+class TokenAliasTest {
+    @Test
+    fun `spellings without lexer literals resolve through aliases`() {
+        val resolve = literalToSymbolic()
+        assertEquals("FORALL", resolve("\\forall"))
+        assertEquals("MODALITY", resolve("\\modality"))
+        assertEquals("OR", resolve("|"))
+        assertEquals("AND", resolve("&"))
+        assertEquals("NOT", resolve("!"))
+        assertEquals("IMP", resolve("->"))
+        assertEquals("EQV", resolve("<->"))
+        assertEquals("SEQARROW", resolve("==>"))
+        assertEquals("NOT_EQUALS", resolve("!="))
+        assertEquals("LESSEQUAL", resolve("<="))
+        assertEquals("GREATEREQUAL", resolve(">="))
+        assertEquals("PARALLEL", resolve("||"))
+        assertEquals("EMPTYBRACKETS", resolve("()"))
+        assertEquals("OPENTYPEPARAMS", resolve("<["))
+        assertEquals("CLOSETYPEPARAMS", resolve("]>"))
+        assertEquals("DOTRANGE", resolve(".."))
+        assertEquals("PRIMES", resolve("'"))
+    }
+}
+
 class TokensPageTest {
-    private fun renderedPage(): String {
+    private fun renderedPage(md: String = sampleMd): String {
         val index = Index()
-        val module = TokenDocModule(index, HashMap())
+        val cats = parseTokensDoc(md, literalToSymbolic())
         val f = java.nio.file.Files.createTempFile("tokens", ".html").toFile()
-        module.page(f).manifest()
+        TokensPage(f, index, cats).manifest()
         return f.readText()
+    }
+
+    @Test
+    fun `real reference describes every referenced token`() {
+        val html = renderedPage(TokenDocModule(Index(), HashMap()).let { parseTokensDoc(
+            TokenDocModule::class.java.getResourceAsStream("/docs/tokens.md")!!.use { it.readBytes().decodeToString() },
+            literalToSymbolic()) })
+        for ((_, sym) in referencedTokenSymbols()) {
+            assertTrue(html.contains("id=\"Token-$sym\""), "missing anchor Token-$sym")
+        }
+        assertFalse(html.contains("Other tokens"), "every token should be described")
     }
 
     @Test
