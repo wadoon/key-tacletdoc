@@ -1,6 +1,7 @@
 package io.github.wadoon.tadoc
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -54,5 +55,36 @@ class TokensDocTest {
     fun `operator literals resolve the same way`() {
         val leq = parse()[1].entries.first { it.literal == "<=" }
         assertNull(leq.symbolic)
+    }
+}
+
+class TokensPageTest {
+    private fun renderedPage(): String {
+        val index = Index()
+        val module = TokenDocModule(index, HashMap())
+        val f = java.nio.file.Files.createTempFile("tokens", ".html").toFile()
+        module.page(f).manifest()
+        return f.readText()
+    }
+
+    @Test
+    fun `described tokens get their anchor and rendered body`() {
+        val html = renderedPage()
+        assertTrue(html.contains("id=\"Token-FIND\""))
+        assertTrue(html.contains("The pattern the taclet matches"))
+    }
+
+    @Test
+    fun `undescribed tokens get placeholder entries`() {
+        val html = renderedPage()
+        assertTrue(html.contains("id=\"Token-LESSEQUAL\""))
+        assertTrue(html.contains("KeY grammar token"))
+    }
+
+    @Test
+    fun `excluded tokens are not rendered`() {
+        val html = renderedPage()
+        assertFalse(html.contains("id=\"Token-WS\""))
+        assertFalse(html.contains("id=\"Token-SL_COMMENT\""))
     }
 }

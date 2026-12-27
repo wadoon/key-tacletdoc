@@ -1,6 +1,8 @@
 package io.github.wadoon.tadoc
 
 import de.uka.ilkd.key.nparser.JavaKeYLexer
+import kotlinx.html.*
+import java.io.File
 import org.antlr.v4.runtime.CharStreams
 
 /** One `### <literal>` entry of the token reference. */
@@ -97,4 +99,94 @@ class TokenDocModule(
     fun addToIndex() {
         // wired in Task 3
     }
+
+    fun page(target: File): TokensPage = TokensPage(target, index, categories)
+}
+
+/** Tokens that are lexer internals, not part of the .key language surface. */
+val excludedTokens: Set<String> =
+    setOf(
+        "WS", "SL_COMMENT", "ML_COMMENT", "DOC_COMMENT", "COMMENT", "COMMENT_END",
+        "modDiamond", "modGeneric", "modBox", "modBoxBox", "modString", "modChar",
+        "modComment", "modLineComment", "docComment",
+    ) +
+        setOf("MODALITY", "MODALITYD", "MODALITYB", "MODALITYBB", "MODALITYG") +
+        setOf("MODAILITYGENERIC1", "MODAILITYGENERIC2", "MODAILITYGENERIC3", "MODAILITYGENERIC4",
+            "MODAILITYGENERIC5", "MODAILITYGENERIC6", "MODAILITYGENERIC7") +
+        setOf("MODALITYD_END", "MODALITYD_STRING", "MODALITYD_CHAR", "MODALITYD_LINE_COMMENT",
+            "MODALITYG_END", "MODALITYB_END", "MODALITYBB_END") +
+        setOf("ERROR_UKNOWN_ESCAPE", "ERROR_CHAR")
+
+/** All literal tokens of the KeY lexer that the token reference documents. */
+fun referencedTokenSymbols(): List<Pair<String, String>> {
+    val lexer = JavaKeYLexer(CharStreams.fromString(""))
+    val result = mutableListOf<Pair<String, String>>()
+    for (t in 0..lexer.vocabulary.maxTokenType) {
+        val symbolic = lexer.vocabulary.getSymbolicName(t) ?: continue
+        if (symbolic in excludedTokens) continue
+        val literal = lexer.vocabulary.getLiteralName(t)?.trim('\'') ?: symbolic
+        result += literal to symbolic
+    }
+    return result
+}
+
+class TokensPage(
+    target: File,
+    index: Index,
+    val categories: List<TokenCategory>,
+) : DefaultPage(target, "KeY Token Reference", index) {
+    private fun renderMarkdown(text: String): String = Markdown.render(text)
+
+    override fun content(div: DIV) {
+        div.apply {
+            h1 { +"KeY Token Reference" }
+            div("markdown") {
+                unsafe { +renderMarkdown("This page describes every keyword and operator of the KeY input language.") }
+            }
+
+            for (category in categories) {
+                div.section {
+                    h2 { +category.name }
+                    if (category.intro.isNotBlank()) {
+                        div("markdown") { unsafe { +renderMarkdown(category.intro) } }
+                    }
+                    for (entry in category.entries) {
+                        val symbolic = entry.symbolic
+                        if (symbolic == null) {
+                            Tadoc.errordpln("Token reference: no lexer literal for '${entry.literal}'")
+                            div.section {
+                                h3 { +entry.literal }
+                                div("markdown") { unsafe { +renderMarkdown(entry.body) } }
+                            }
+                        } else {
+                            div.section {
+                                id = "Token-$symbolic"
+                                h3 { +entry.literal }
+                                div("markdown") { unsafe { +renderMarkdown(entry.body) } }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // placeholders for every literal token without a hand-written entry
+            val described = categories.flatMap { it.entries.map { e -> e.symbolic } }.toSet()
+            val placeholders = referencedTokenSymbols().filter { (_, sym) -> sym !in described }
+            if (placeholders.isNotEmpty()) {
+                div.section {
+                    h2 { +"Other tokens" }
+                    for ((lit, sym) in placeholders.sortedBy { it.second }) {
+                        div.section {
+                            id = "Token-$sym"
+                            h3 { +lit }
+                            div("markdown") {
+                                unsafe { +renderMarkdown("KeY grammar token `$sym`.") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 }

@@ -665,6 +665,8 @@ object Markdown {
         renderer.render(parser.parse(this))
     }
 
+    fun render(text: String): String = renderer.render(parser.parse(text))
+
     fun HTMLTag.markdown(text: String) {
         unsafe { +renderer.render(parser.parse(text)) }
     }
