@@ -145,7 +145,7 @@ abstract class DefaultPage(
                 ul {
                     li("pure-menu-item") {
                         a(
-                            href = "https://key-project.org/docs/grammar/#how-to-doc",
+                            href = "https://keyproject.github.io/key-docs/devel/writing-documentation/",
                             classes = "pure-menu-link",
                         ) { +"About" }
                     }

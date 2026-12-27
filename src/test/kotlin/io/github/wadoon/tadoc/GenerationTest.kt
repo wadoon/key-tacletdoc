@@ -62,6 +62,14 @@ class GenerationTest {
     }
 
     @Test
+    fun `grammar token links and about link target the new key-docs site`() {
+        val html = File(generate(), "map.html").readText()
+        assertTrue(html.contains("key-docs/user/language/key-grammar/#Token-"))
+        assertTrue(html.contains("key-docs/devel/writing-documentation/"))
+        assertTrue(!html.contains("key-project.org/docs/grammar/"))
+    }
+
+    @Test
     fun `all in-page links resolve to anchors`() {
         val html = File(generate(), "map.html").readText()
         val ids = Regex("""id="([^"]+)"""").findAll(html).map { it.groupValues[1] }.toSet()

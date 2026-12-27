@@ -56,7 +56,7 @@ class SearchIndexTest {
     @Test
     fun `external token symbols use full href without anchor`() {
         val entry = searchJsonEntry(Symbol.token("FIND", 0))
-        assertTrue(entry.contains("\"page\":\"https://key-project.org/docs/grammar/\""))
-        assertTrue(entry.contains("\"anchor\":\"TOKEN-FIND\""))
+        assertTrue(entry.contains("\"page\":\"https://keyproject.github.io/key-docs/user/language/key-grammar/\""))
+        assertTrue(entry.contains("\"anchor\":\"Token-FIND\""))
     }
 }
