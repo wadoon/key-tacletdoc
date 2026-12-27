@@ -349,7 +349,10 @@ a:focus {
 
 .raw code {
     padding: 0;
-    white-space: pre-line;
+    /* pre-wrap: keep newlines AND space sequences (indentation), while
+       still wrapping overlong lines instead of scrolling */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     background: transparent;
 }
 

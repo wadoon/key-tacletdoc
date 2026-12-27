@@ -62,6 +62,12 @@ class GenerationTest {
     }
 
     @Test
+    fun `definition blocks preserve indentation`() {
+        val css = File("src/main/resources/static/style.css").readText()
+        assertTrue(css.contains("white-space: pre-wrap"), "definition blocks collapse indentation")
+    }
+
+    @Test
     fun `definitions are rendered by the doc printer`() {
         val html = File(generate(), "map.html").readText()
         assertTrue(
