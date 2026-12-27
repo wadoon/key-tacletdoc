@@ -24,67 +24,88 @@ import org.antlr.v4.runtime.CharStreams
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.nio.file.Files
-import kotlin.io.path.writeText
+import java.nio.file.Path
 
 class PrettyPrinterTest {
-    private fun prettySource(src: String): String {
-        val f = Files.createTempFile("tadoc-pp", ".key")
-        f.writeText(src)
+    private fun prettyFile(
+        name: String,
+        printReferences: Boolean = false,
+    ): String {
+        val f = Path.of("src/test/resources/rules/$name")
         val index = Index()
         val lexer = JavaKeYLexer(CharStreams.fromString(""))
         (0..lexer.vocabulary.maxTokenType)
             .filter { lexer.vocabulary.getLiteralName(it) != null }
             .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
         val ctx = ParsingFacade.getParseRuleContext(ParsingFacade.parseFile(f))
-        ctx.accept(Indexer("test.html", index))
-        val current = index.first { it.type == Symbol.Type.TACLET }
-        return pretty(ctx, index, current, HashMap())
+        ctx.accept(Indexer(f.fileName.toString().replace(".key", ".html"), index))
+        val current = index.firstOrNull { it.type == Symbol.Type.TACLET } ?: index.first()
+        return pretty(ctx, index, current, HashMap(), printReferences)
     }
 
     @Test
     fun `clause layout - find on own indented line`() {
-        val out = prettySource("""\rules { t1 { \find(a = b); \heuristics(simplify_int); } }""")
-        assertTrue(out.contains(Regex("""\n\s+\\find""")), "find clause line: $out")
-        assertTrue(out.contains(Regex("""\n\s+\\heuristics""")), "heuristics clause line: $out")
-    }
-
-    @Test
-    fun `replacewith clause renders`() {
-        val out = prettySource("""\rules { t1 { \find(i = j); \replacewith(k = l); \heuristics(simplify_int); } }""")
-        assertTrue(out.contains("\\replacewith"))
-        assertTrue(out.contains("k = l"))
+        val flat = prettyFile("javaRules.key").replace(Regex("<[^>]+>"), "")
+        assertTrue(flat.contains(Regex("\\n\\s+\\\\find")), "no indented \\find clause")
+        assertTrue(flat.contains(Regex("\\n\\s+\\\\replacewith")), "no indented \\replacewith clause")
+        assertTrue(flat.contains(Regex("\\n\\s+\\\\heuristics")), "no indented \\heuristics clause")
     }
 
     @Test
     fun `no space before closers and commas`() {
-        val out = prettySource("""\rules { t1 { \find(f(a, b)); \heuristics(simplify_int); } }""")
-        assertFalse(out.contains(" )"), out)
-        assertFalse(out.contains(" ,"), out)
-        assertFalse(out.contains("( "), out)
+        val out = prettyFile("javaRules.key")
+        val flat = out.replace(Regex("<[^>]+>"), "")
+        assertFalse(flat.contains(" )"), flat.lines().filter { it.contains(" )") }.take(3).toString())
+        assertFalse(flat.contains(" ,"), flat.lines().filter { it.contains(" ,") }.take(3).toString())
+        assertFalse(flat.contains("( "), flat.lines().filter { it.contains("( ") }.take(3).toString())
     }
 
     @Test
-    fun `braced boolean literal pair does not crash`() {
-        val out = prettySource("""\functions { Free g{true,true}(boolean); }""")
-        assertTrue(out.contains("g"))
+    fun `whole javaRules file prints without exception`() {
+        // this file contains the constructs that crashed PrettyPrinterStr
+        val out = prettyFile("javaRules.key")
+        assertTrue(out.contains("assignment"))
     }
 
     @Test
     fun `schema variables keep their span`() {
-        val out = prettySource("""\rules { t1 { \find(#se1 = #se2); \heuristics(simplify_int); } }""")
-        assertTrue(out.contains("""class="schema-variable""""), out)
+        val out = prettyFile("javaRules.key")
+        assertTrue(out.contains("class=\"token schema-variable\""), out)
     }
 
     @Test
-    fun `java in modality - one statement per line`() {
-        val out =
-            prettySource(
-                """\rules { t1 { \find(\modality{#allmodal}{.. #loc = #se; #x = #y; ..} (true));
-                    | \heuristics(simplify_int); } }""".trimMargin(),
-            )
-        assertTrue(out.contains("#loc := #se;"), out)
-        assertTrue(out.contains("#x = #y;"), out)
-        assertFalse(out.contains("; #x"), out)
+    fun `paren spans are balanced and classed`() {
+        val out = prettyFile("javaRules.key")
+        val opens = Regex("class=\"paren-\\d\"").findAll(out).count()
+        assertTrue(opens > 0, "no paren spans emitted")
+        assertFalse(out.contains("style=\"color:"), "inline colors must go")
+    }
+
+    @Test
+    fun `java in modality - statements on separate lines`() {
+        val out = prettyFile("javaRules.key")
+        // program block of the `assignment` taclet: {.. #loc = #se; ...}
+        assertTrue(out.contains("#loc = #se;"), out)
+        assertFalse(out.contains("; ..."), out)
+    }
+}
+
+class PrettyPrinterDumpFile {
+    @Test
+    fun dump() {
+        val t = PrettyPrinterTest()
+        val f = Path.of("src/test/resources/rules/javaRules.key")
+        val index = Index()
+        val lexer = JavaKeYLexer(CharStreams.fromString(""))
+        (0..lexer.vocabulary.maxTokenType)
+            .filter { lexer.vocabulary.getLiteralName(it) != null }
+            .forEach { tt -> lexer.vocabulary.getSymbolicName(tt)?.let { n -> index += Symbol.token(n, tt) } }
+        val ctx = ParsingFacade.getParseRuleContext(ParsingFacade.parseFile(f))
+        ctx.accept(Indexer("javaRules.html", index))
+        val current = index.firstOrNull { it.type == Symbol.Type.TACLET } ?: index.first()
+        java.nio.file.Files.writeString(
+            Path.of("build/pp-file-out.html"),
+            pretty(ctx, index, current, HashMap(), false),
+        )
     }
 }

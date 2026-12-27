@@ -34,17 +34,18 @@ import java.io.PrintWriter
 import java.io.StringWriter
 import java.util.*
 
-const val INDENT = 4
+const val INDENT = 2
 
 fun pretty(
     ctx: ParserRuleContext,
     index: Index,
     currentContext: Symbol,
     usageIndex: UsageIndex,
+    printReferences: Boolean = false,
 ): String {
-    val d: Document = ctx.accept(PrettyPrinterDoc(index, currentContext, false, false, usageIndex))
+    val d: Document = ctx.accept(PrettyPrinterDoc(index, currentContext, printReferences, true, usageIndex))
     val sw = StringWriter()
-    Engine.prettyQ(d, StatefulPrintWriter(sw, State(80, 0.8)), 0, false)
+    Engine.prettyQ(d, StatefulPrintWriter(sw, State(100, 0.9)), 0, false)
     return sw.toString()
 }
 
@@ -69,83 +70,77 @@ class PrettyPrinterDoc(
 
     override fun visitTerminal(node: TerminalNode) = visitToken(node.symbol)
 
-    private val rainbowColors =
-        arrayOf(
-            "#458588",
-            "#b16286",
-            "#cc241d",
-            "#d65d0e",
-            "#458588",
-            "#b16286",
-            "#cc241d",
-            "#d65d0e",
-            "#458588",
-            "#b16286",
-            "#cc241d",
-            "#d65d0e",
-            "#458588",
-            "#b16286",
-            "#cc241d",
-            "#d65d0e",
-        )
-
     private val parenthesisIds = LinkedList<Int>()
-    private var parenthesisCounter = 0
+    private var prevType: Int = -1
+    private var lineStart = true
 
     private fun visitToken(t: Token): Document {
-        if (t.type == KeYLexer.DOC_COMMENT) return empty
-        if (t.type == KeYLexer.LPAREN || t.type == KeYLexer.LBRACE || t.type == KeYLexer.LBRACKET) {
-            return openParenthesis(t)
-        }
-        if (t.type == KeYLexer.RPAREN || t.type == KeYLexer.RBRACE || t.type == KeYLexer.RBRACKET) {
-            return closeParenthesis(t)
-        }
-        if (t.type == KeYLexer.IDENT && t.text[0] == '#') {
-            return printSpan(t.text, "schema-variable")
-        }
-        val s = tokenSymbols.find { it.tokenType == t.type }
-        val text =
-            if (s != null && printReferences) {
-                "<a class=\"token\" href=\"${s.href}\">${t.text}</a> "
-            } else {
-                t.text
+        if (t.type == JavaKeYLexer.DOC_COMMENT) return empty
+        val doc =
+            when {
+                t.type == JavaKeYLexer.LPAREN || t.type == JavaKeYLexer.LBRACE || t.type == JavaKeYLexer.LBRACKET ->
+                    openParenthesis(t)
+                t.type == JavaKeYLexer.RPAREN || t.type == JavaKeYLexer.RBRACE || t.type == JavaKeYLexer.RBRACKET ->
+                    closeParenthesis(t)
+                t.type == JavaKeYLexer.IDENT && t.text[0] == '#' ->
+                    printSpan(t.text, "schema-variable", t.text.length)
+                else -> {
+                    val s = tokenSymbols.find { it.tokenType == t.type }
+                    val html =
+                        if (s != null && printReferences) {
+                            "<a class=\"token\" href=\"${s.href}\">${t.text}</a>"
+                        } else {
+                            t.text
+                        }
+                    printSpan(html, vocabulary.getDisplayName(t.type), t.text.length)
+                }
             }
-        return printSpan(text, vocabulary.getDisplayName(t.type))
+        val needsSpace =
+            !lineStart && prevType != -1 && spacingBefore(t.type) && spacingAfter(prevType)
+        lineStart = false
+        prevType = t.type
+        return if (needsSpace) space + doc else doc
     }
+
+    private fun spacingBefore(type: Int): Boolean =
+        type !in setOf(
+            JavaKeYLexer.RPAREN, JavaKeYLexer.RBRACE, JavaKeYLexer.RBRACKET,
+            JavaKeYLexer.LPAREN, JavaKeYLexer.LBRACE, JavaKeYLexer.LBRACKET,
+            JavaKeYLexer.COMMA, JavaKeYLexer.SEMI, JavaKeYLexer.DOT,
+            JavaKeYLexer.DOUBLECOLON, JavaKeYLexer.COLON,
+        )
+
+    private fun spacingAfter(type: Int): Boolean =
+        type !in setOf(
+            JavaKeYLexer.LPAREN, JavaKeYLexer.LBRACE, JavaKeYLexer.LBRACKET,
+            JavaKeYLexer.DOT, JavaKeYLexer.DOUBLECOLON,
+        )
 
     private fun printSpan(
-        text: String,
+        html: String,
         classes: String,
+        apparentLength: Int = html.length,
     ) = if (printColor) {
-        fancystring("<span class=\"token $classes\">$text</span>", text.length)
+        fancystring("<span class=\"token $classes\">$html</span>", apparentLength)
     } else {
-        string(text)
+        string(html)
     }
 
-    private fun openParenthesis(token: Token): Document =
-        if (printColor) {
-            val p = ++parenthesisCounter
-            parenthesisIds.push(p)
-            val c = rainbowColors[p % rainbowColors.size]
-            fancystring(
-                "<span style=\"color:$c\" class=\"paired-element\" id=\"open-${p}\" mouseover=\"highlight($p)\">${token.text}</span>",
-                token.text.length,
-            )
-        } else {
-            string(token.text)
-        }
+    private fun openParenthesis(token: Token): Document {
+        val depth = parenthesisIds.size
+        parenthesisIds.push(depth)
+        return fancystring("<span class=\"paren-${depth % 4}\">${token.text}</span>", token.text.length)
+    }
 
-    private fun closeParenthesis(token: Token): Document =
-        if (printColor) {
-            val pop = parenthesisIds.pop()
-            val c = rainbowColors[pop % rainbowColors.size]
-            fancystring(
-                "<span style=\"color:$c\" class=\"paired-element\" id=\"close-$pop\" mouseover=\"highlight($pop)\">${token.text}</span>",
-                token.text.length,
-            )
-        } else {
+    private fun closeParenthesis(token: Token): Document {
+        val depth = if (parenthesisIds.isEmpty()) -1 else parenthesisIds.pop()
+        return if (depth < 0) {
+            // unmatched closer: render plainly instead of crashing
             string(token.text)
+        } else {
+            fancystring("<span class=\"paren-${depth % 4}\">${token.text}</span>", token.text.length)
         }
+    }
 
     override fun defaultResult() = empty
 
@@ -206,14 +201,14 @@ class PrettyPrinterDoc(
         text: String,
         vararg types: Symbol.Type,
     ): Document {
-        if (!printReferences) return string(text) + space
+        if (!printReferences) return string(text)
         val s = index.find { b -> b.type in types && b.displayName == text }
         return if (s != null) {
             usageIndex.add(s, currentContext)
-            fancystring("<a href=\"${s.href}\" class=\"symbol ${s.type.name}\">$text</a> ", text.length)
+            fancystring("<a href=\"${s.href}\" class=\"symbol ${s.type.name}\">$text</a>", text.length)
         } else {
             Tadoc.errordpln("Could not found symbol for $text : ${types.toList()}")
-            string(text) + space
+            string(text)
         }
     }
 
@@ -246,7 +241,9 @@ class PrettyPrinterDoc(
     override fun visitSchema_var_decls(ctx: JavaKeYParser.Schema_var_declsContext): Document =
         docOf(ctx.SCHEMAVARIABLES()) +
             bblock(
-                ctx.one_schema_var_decl().map { docOf(it) }.join(break0),
+                {
+                ctx.one_schema_var_decl().map { docOf(it) }.join(break0)
+            },
             )
 
     override fun visitOne_schema_var_decl(ctx: JavaKeYParser.One_schema_var_declContext): Document = joinChildren(ctx)
@@ -260,14 +257,38 @@ class PrettyPrinterDoc(
 
     override fun visitPred_decl(ctx: JavaKeYParser.Pred_declContext?): Document = super.visitPred_decl(ctx)
 
-    fun bblock(doc: Document) = braces(indent(hardline + doc) + hardline)
+    fun bblock(doc: () -> Document): Document {
+        lineStart = true
+        val d = doc()
+        val r = braces(indent(hardline + d) + hardline)
+        lineStart = true
+        prevType = JavaKeYLexer.RBRACE
+        return r
+    }
+
+    /** hardline that marks the next token as starting a line (no leading space). */
+    private fun hardN(): Document {
+        lineStart = true
+        return hardline
+    }
+
+    /** parens with prevType bookkeeping so spacing rules work across the constants. */
+    private fun parensC(d: () -> Document): Document {
+        lineStart = false
+        prevType = JavaKeYLexer.LPAREN
+        val r = lparen + d() + rparen
+        prevType = JavaKeYLexer.RPAREN
+        return r
+    }
 
     override fun visitPred_decls(ctx: JavaKeYParser.Pred_declsContext): Document =
         docOf(ctx.PREDICATES()) +
             bblock(
+                {
                 indent(
                     ctx.pred_decl().map { docOf(it) }.join(hardline),
-                ),
+                )
+            },
             )
 
     override fun visitFunc_decl(ctx: JavaKeYParser.Func_declContext?): Document = super.visitFunc_decl(ctx)
@@ -277,7 +298,9 @@ class PrettyPrinterDoc(
     override fun visitFunc_decls(ctx: JavaKeYParser.Func_declsContext): Document =
         docOf(ctx.FUNCTIONS()) +
             bblock(
-                ctx.func_decl().map { docOf(it) }.join(hardline),
+                {
+                ctx.func_decl().map { docOf(it) }.join(hardline)
+            },
             )
 
     override fun visitArg_sorts_or_formula(ctx: JavaKeYParser.Arg_sorts_or_formulaContext): Document = super.visitArg_sorts_or_formula(ctx)
@@ -298,7 +321,9 @@ class PrettyPrinterDoc(
     override fun visitRuleset_decls(ctx: JavaKeYParser.Ruleset_declsContext): Document =
         docOf(ctx.HEURISTICSDECL()) +
             bblock(
-                ctx.simple_ident_with_doc().map { docOf(it) }.join(string(",") + space),
+                {
+                ctx.simple_ident_with_doc().map { docOf(it) }.join(string(",") + space)
+            },
             )
 
     override fun visitSortId(ctx: JavaKeYParser.SortIdContext): Document = ref(ctx.text, SORT)
@@ -387,59 +412,50 @@ class PrettyPrinterDoc(
 
     override fun visitTaclet(ctx: JavaKeYParser.TacletContext): Document =
         docOf(ctx.LEMMA(), trailing = space) + docOf(ctx.name) + docOf(ctx.choices_) + space +
-            bblock(
+            bblock {
                 docOf(ctx.form) + (
                     if (ctx.SCHEMAVAR().isNotEmpty()) {
                         concat(
                             (0 until ctx.SCHEMAVAR().size).map { i ->
-                                docOf(ctx.SCHEMAVAR(i)) + space + docOf(ctx.one_schema_var_decl(i)) + semi + hardline
+                                docOf(ctx.SCHEMAVAR(i)) + space + docOf(ctx.one_schema_var_decl(i)) + semi + hardN()
                             },
                         )
                     } else {
                         empty
                     }
                 ) +
-                    (ctx.assumesSeq?.let { docOf(ctx.ASSUMES()) + parens(accept(it)) + hardline } ?: empty) +
+                    (ctx.assumesSeq?.let {
+                        docOf(ctx.ASSUMES()) + parensC {nest(INDENT, group(accept(it)))} + hardN()
+                    } ?: empty) +
                     (
-                        ctx.find?.let { docOf(ctx.FIND()) + parens(space + accept(ctx.find) + space) + hardline }
-                            ?: empty
+                        ctx.find?.let {
+                            docOf(ctx.FIND()) + parensC {nest(INDENT, group(accept(ctx.find)))} + hardN()
+                        } ?: empty
                     ) +
                     (
                         if (ctx.SAMEUPDATELEVEL().isNotEmpty()) {
-                            docOf(
-                                ctx.SAMEUPDATELEVEL().first(),
-                                trailing = hardline,
-                            )
+                            docOf(ctx.SAMEUPDATELEVEL().first(), trailing = hardN())
                         } else {
                             empty
                         }
                     ) +
                     (
                         if (ctx.INSEQUENTSTATE().isNotEmpty()) {
-                            docOf(
-                                ctx.INSEQUENTSTATE().first(),
-                                trailing = hardline,
-                            )
+                            docOf(ctx.INSEQUENTSTATE().first(), trailing = hardN())
                         } else {
                             empty
                         }
                     ) +
                     (
                         if (ctx.ANTECEDENTPOLARITY().isNotEmpty()) {
-                            docOf(
-                                ctx.ANTECEDENTPOLARITY().first(),
-                                trailing = hardline,
-                            )
+                            docOf(ctx.ANTECEDENTPOLARITY().first(), trailing = hardN())
                         } else {
                             empty
                         }
                     ) +
                     (
-                        if (ctx.INSEQUENTSTATE().isNotEmpty()) {
-                            docOf(
-                                ctx.INSEQUENTSTATE().first(),
-                                trailing = hardline,
-                            )
+                        if (ctx.SUCCEDENTPOLARITY().isNotEmpty()) {
+                            docOf(ctx.SUCCEDENTPOLARITY().first(), trailing = hardN())
                         } else {
                             empty
                         }
@@ -450,30 +466,31 @@ class PrettyPrinterDoc(
                                 ctx.varexplist().concatMap {
                                     docOf(ctx.VARCOND().first()) + lparen + docOf(it) + rparen + break1
                                 },
-                            )
+                            ) + hardN()
                         } else {
                             empty
                         }
                     ) +
-                    docOf(ctx.goalspecs()) + docOf(ctx.modifiers()) + hardline,
-            ) + semi
+                    nest(INDENT, docOf(ctx.goalspecs())) + hardN() +
+                    nest(INDENT, docOf(ctx.modifiers()))
+            } + semi
 
     override fun visitModifiers(ctx: JavaKeYParser.ModifiersContext): Document {
         var d: Document = empty
         repeat(ctx.rulesets().size) {
-            d = d + docOf(ctx.rulesets(0)) + hardline
+            d = d + docOf(ctx.rulesets(0)) + hardN()
         }
 
         ctx.NONINTERACTIVE().firstOrNull().let {
-            d += docOf(it, hardline)
+            d += docOf(it, hardN())
         }
 
         ctx.dname?.let {
-            d = d + docOf(ctx.DISPLAYNAME().first()) + accept(ctx.dname) + hardline
+            d = d + docOf(ctx.DISPLAYNAME().first()) + accept(ctx.dname) + hardN()
         }
 
         ctx.htext?.let {
-            d = d + docOf(ctx.HELPTEXT().first()) + space + accept(it) + hardline
+            d = d + docOf(ctx.HELPTEXT().first()) + space + accept(it) + hardN()
         }
 
         ctx.triggers().forEach { d = d + accept(it) }
@@ -500,8 +517,24 @@ class PrettyPrinterDoc(
         if (ctx.CLOSEGOAL() != null) {
             accept(ctx.CLOSEGOAL())
         } else {
-            ctx.goalspecwithoption().separateMap(semi + hardline) { accept(it) }
-        } + hardline
+            ctx.goalspecwithoption().separateMap(semi + hardN()) { accept(it) }
+        }
+
+    override fun visitGoalspec(ctx: JavaKeYParser.GoalspecContext): Document {
+        val head = if (ctx.tag != null) docOf(ctx.tag) + colon + space else empty
+        val body =
+            when {
+                ctx.rwObj != null ->
+                    docOf(ctx.rwObj.REPLACEWITH()) + parensC {nest(INDENT, group(accept(ctx.rwObj.o)))}
+                ctx.addSeq != null ->
+                    docOf(ctx.addSeq.ADD()) + parensC {nest(INDENT, group(accept(ctx.addSeq.s)))}
+                ctx.addRList != null ->
+                    docOf(ctx.addRList.ADDRULES()) + parensC {nest(INDENT, group(accept(ctx.addRList.lor)))}
+                ctx.addpv != null -> accept(ctx.addpv)
+                else -> empty
+            }
+        return head + body
+    }
 
     override fun visitGoalspecwithoption(ctx: JavaKeYParser.GoalspecwithoptionContext): Document =
         if (ctx.option_list() == null) {
@@ -513,8 +546,6 @@ class PrettyPrinterDoc(
     override fun visitOption(ctx: JavaKeYParser.OptionContext?): Document = super.visitOption(ctx)
 
     override fun visitOption_list(ctx: JavaKeYParser.Option_listContext?): Document = super.visitOption_list(ctx)
-
-    override fun visitGoalspec(ctx: JavaKeYParser.GoalspecContext?): Document = super.visitGoalspec(ctx)
 
     override fun visitReplacewith(ctx: JavaKeYParser.ReplacewithContext?): Document = super.visitReplacewith(ctx)
 
@@ -530,17 +561,18 @@ class PrettyPrinterDoc(
 
     override fun visitRulesets(ctx: JavaKeYParser.RulesetsContext) =
         docOf(ctx.HEURISTICS()) +
-            parens(
-                ctx.ruleset().separateMap(comma + space) { accept(it) },
-            )
+            parensC {
+                ctx.ruleset().separateMap(comma + space) { accept(it) }
+            }
 
     override fun visitRuleset(ctx: JavaKeYParser.RulesetContext) = ref(ctx.text, Symbol.Type.RULESET)
 
     override fun visitRulesOrAxioms(ctx: JavaKeYParser.RulesOrAxiomsContext) =
-        docOf(ctx.AXIOMS() ?: ctx.RULES()) + docOf(ctx.option_list(), lparen, rparen) +
-            bblock(
-                ctx.taclet().map { docOf(it) }.join(hardline + hardline),
-            )
+        docOf(ctx.AXIOMS() ?: ctx.RULES()) +
+            (ctx.option_list()?.let { parensC {group(accept(it))} } ?: empty) +
+            bblock {
+                ctx.taclet().map { docOf(it) }.join(hardN() + hardN())
+            }
 }
 
 private operator fun Document.plus(doc: Document) = cat(this, doc)
