@@ -86,8 +86,9 @@ No local KeY source checkout is required for generation.
 
 - All reflection/JavaParser code in `VarcondDocPage.kt` (`getSourceCode`,
   `constructorJavadoc`, reflective field access, `VarcondDocModule.init`
-  builder scanning) and the `ServiceLoader` scan in `ScriptDoc.kt`.
-- `com.github.javaparser` dependency dropped (unused elsewhere).
+  builder scanning) and the `ServiceLoader` command scan in `ScriptDoc.kt`
+  (the `ProofMacro` macro list stays: it comes from the classpath, needs no
+  checkout, and the artifact does not cover macros).
 - key.core dependencies stay (lexer/parser/pretty-printing).
 
 ### Workflow (`static.yml`)
