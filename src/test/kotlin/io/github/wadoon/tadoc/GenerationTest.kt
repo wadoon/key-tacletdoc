@@ -18,6 +18,7 @@
  */
 package io.github.wadoon.tadoc
 
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -77,11 +78,17 @@ class GenerationTest {
     }
 
     @Test
-    fun `grammar token links and about link target the new key-docs site`() {
+    fun `grammar token links target the new key-docs site`() {
         val html = File(generate(), "map.html").readText()
         assertTrue(html.contains("key-docs/user/language/key-grammar/#Token-"))
-        assertTrue(html.contains("key-docs/devel/writing-documentation/"))
         assertTrue(!html.contains("key-project.org/docs/grammar/"))
+    }
+
+    @Test
+    fun `pages have no footer`() {
+        val html = File(generate(), "map.html").readText()
+        assertFalse(html.contains("class=\"footer\""))
+        assertFalse(html.contains("writing-documentation"))
     }
 
     @Test

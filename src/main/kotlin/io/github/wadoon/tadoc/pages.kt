@@ -65,7 +65,6 @@ abstract class DefaultPage(
                         commonHeader(this)
                         div("content pure-u-1 pure-u-md-3-4") {
                             content(this)
-                            commonFooter(this)
                         }
                     }
                 }
@@ -139,20 +138,6 @@ abstract class DefaultPage(
         }
     }
 
-    open fun commonFooter(div: DIV) {
-        div.div("footer") {
-            div("pure-menu pure-menu-horizontal") {
-                ul {
-                    li("pure-menu-item") {
-                        a(
-                            href = "https://keyproject.github.io/key-docs/devel/writing-documentation/",
-                            classes = "pure-menu-link",
-                        ) { +"About" }
-                    }
-                }
-            }
-        }
-    }
 }
 
 class IndexPage(
