@@ -1,0 +1,2427 @@
+[
+  {
+    "name": "\\addAnnotation",
+    "documentation": "This variable condition can be used to create a copy of a SchemaVariable\n where there is an additional last Annotation in its TypeReference.\n It only match if the desired Annotation does exist.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "store",
+            "type": "VARIABLE",
+            "description": "the SchemaVariable in which the new copy is stored.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "read",
+            "type": "VARIABLE",
+            "description": "the SchemaVariable that gets copied.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "annot",
+            "type": "STRING",
+            "description": "the fully qualified name of the Annotation to add.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "create an instance of the variable condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\applyUpdateOnRigid",
+    "documentation": "This variable condition can be used to check whether an update can be performed on a formula or\n term.\n That is the case if the top-level operator is rigid and of arity greater than 0.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "u",
+            "type": "VARIABLE",
+            "description": "the schema variable matched against an update",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "phi",
+            "type": "VARIABLE",
+            "description": "the schema variable matched against a formula or term",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "result",
+            "type": "VARIABLE",
+            "description": "the schema variable containing the result of applying `u` on\n        `phi`",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates an instance of the variable condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\containsAssignment",
+    "documentation": "This variable condition can be used to check whether an assignment expression occurs as a\n subexpression of a schemavariable instantiation,",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "x",
+            "type": "VARIABLE",
+            "description": "the schemavariable whose instantiation is to be checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "true iff the check should ensure the absence of an assignment statement",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates an instance of the variable condition",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\different",
+    "documentation": "A variable condition for the taclet construct `\\different`, ensuring that two schema\n variables are instantiated with distinct elements.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "var1",
+            "type": "VARIABLE",
+            "description": "the first schema variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "var2",
+            "type": "VARIABLE",
+            "description": "the second schema variable; both must not be instantiated with the same element",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new different-instantiation condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\differentFields",
+    "documentation": "This variable condition checks if given two terms s, t both terms have a different unique symbol\n as top level operator",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "var1",
+            "type": "VARIABLE",
+            "description": "the first schema variable; both instantiations must differ in their top-level\n        unique function symbol",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "var2",
+            "type": "VARIABLE",
+            "description": "the second schema variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new different-fields condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\disjointModuloNull",
+    "documentation": "Checks that the two declaration types resolved by the type resolvers are disjoint modulo the `null` type, i.e. no non-null value can have both types.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "TYPE_RESOLVER",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "TYPE_RESOLVER",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\dropEffectlessElementaries",
+    "documentation": "A variable condition for the taclet construct `\\dropEffectlessElementaries`: given an\n update and a target term, it computes the update with all elementary updates removed that do not\n affect (are not \"relevant\" for) the target term, and binds the result to a third schema variable.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "u",
+            "type": "VARIABLE",
+            "description": "the update schema variable whose instantiation is simplified",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "x",
+            "type": "VARIABLE",
+            "description": "the schema variable holding the target term which determines the relevant locations",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "x2",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the simplified update application\n        `u(x)` is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new drop-effectless-elementaries condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\dropEffectlessStores",
+    "documentation": "A variable condition for the taclet construct `\\dropEffectlessStores`: it removes all\n `store` operations from a heap term that are overwritten by later `store` operations\n on the same location, and binds the simplified heap to a result schema variable.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "h",
+            "type": "VARIABLE",
+            "description": "the term schema variable for the heap on which the store operation is performed",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "o",
+            "type": "VARIABLE",
+            "description": "the term schema variable for the object of the store operation",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "f",
+            "type": "VARIABLE",
+            "description": "the term schema variable for the field of the store operation",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "x",
+            "type": "VARIABLE",
+            "description": "the term schema variable for the value written by the store operation",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "result",
+            "type": "VARIABLE",
+            "description": "the term schema variable to which the heap with all effectless stores removed\n        is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new drop-effectless-stores condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\equalUnique",
+    "documentation": "A variable condition for the taclet construct `\\equalUnique`: checks that two term schema\n variables are instantiated with (distinct) applications of functions marked as `unique`,\n and if so binds a formula schema variable to the equation of both terms.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "t",
+            "type": "VARIABLE",
+            "description": "the first term schema variable; its instantiation must be the application of a\n        unique function",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "t2",
+            "type": "VARIABLE",
+            "description": "the second term schema variable; its instantiation must be the application of a\n        unique function",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "res",
+            "type": "VARIABLE",
+            "description": "the formula schema variable to which the equation `t = t2` is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new equal-unique condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\fieldType",
+    "documentation": "Variable condition that enforces a given generic sort to be instantiated with the type of a field\n constant.\n\n The condition can only be fulfilled if the given field term is constant of which the referred\n type is known.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "exprOrTypeSV",
+            "type": "VARIABLE",
+            "description": "the expression or type schema variable whose instantiation must be a\n        field constant",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "sort",
+            "type": "SORT",
+            "description": "the generic sort which is instantiated with the referred type of the field",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new field-type condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\final",
+    "documentation": "ensures that the given instantiation for the schema variable denotes a final field",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "reference",
+            "type": "VARIABLE",
+            "description": "the schema variable whose instantiation is checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negation",
+            "type": null,
+            "description": "whether the check should be negated",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates a condition that checks whether the schema variable is instantiated with a final\n field. The flag `negation` inverts the result.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\freeLabelIn",
+    "documentation": "A variable condition for the taclet construct `\\freeLabelIn`, checking whether a program\n label occurs freely in a Java program (block).",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "label",
+            "type": "VARIABLE",
+            "description": "the schema variable which must be instantiated with a program label",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "statement",
+            "type": "VARIABLE",
+            "description": "the schema variable which must be instantiated with a program element\n        (statement)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "whether the condition is negated (`\\not freeLabelIn`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new free-label-in condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\getFreeInvariant",
+    "documentation": "Extracts the free loop invariants for the given loop term. Free invariants are only assumed, but\n not proven (like an axiom).",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "loopStmtSV",
+            "type": "VARIABLE",
+            "description": "the program schema variable which must be instantiated with a loop\n        statement",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "modalitySV",
+            "type": "VARIABLE",
+            "description": "the schema variable for the modality kind determining the applicable heap\n        context",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "invSV",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the free loop invariant is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new free-loop-invariant condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\getInvariant",
+    "documentation": "Extracts the loop invariants for a loop term (for all applicable heap contexts).",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "loopStmtSV",
+            "type": "VARIABLE",
+            "description": "the program schema variable which must be instantiated with a loop\n        statement",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "modalitySV",
+            "type": "VARIABLE",
+            "description": "the schema variable for the modality kind determining the applicable heap\n        context",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "invSV",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the loop invariant is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new loop-invariant condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\getVariant",
+    "documentation": "Extracts the variant for a loop term.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "loopStmtSV",
+            "type": "VARIABLE",
+            "description": "the program schema variable which must be instantiated with a loop\n        statement",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "variantSV",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the loop variant is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new loop-variant condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\hasAnnotation",
+    "documentation": "This variable condition can be used to check if the TypeReference of a\n SchemaVariable contains a specific Annotation.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "variable",
+            "type": "VARIABLE",
+            "description": "the variable whos TypeReference is to check for\n        Annotations, which can be a `Variable`, a `LocalVariable`,\n        a `SimpleInstanceCreation` or a `Field`.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "annot",
+            "type": "STRING",
+            "description": "the fully qualified name of the Annotation to check for.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "create an instance of the variable condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\hasElementarySort",
+    "documentation": "Enforces a generic sort to be instantiated with the element sort of the array type that the schema variable is instantiated with. The instantiation must be an array type.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "SORT",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\hasInvariant",
+    "documentation": "Checks whether a loop has an invariant (either normal or \"free\").",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "loopStmtSV",
+            "type": "VARIABLE",
+            "description": "the program schema variable which must be instantiated with a loop\n        statement",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "modalitySV",
+            "type": "VARIABLE",
+            "description": "the schema variable for the modality kind determining the applicable heap\n        context",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new has-loop-invariant condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\hasLabel",
+    "documentation": "This variable condition checks if an instantiation for term labels contains a specific term\n label.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "l",
+            "type": "VARIABLE",
+            "description": "the term-label schema variable whose instantiations are searched for the label",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "t",
+            "type": "STRING",
+            "description": "the name of the term label to look for",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "whether the condition is negated (`\\not hasLabel`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new term-label condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\hasSort",
+    "documentation": "Enforces a generic sort to be instantiated with the sort of the program expression or type that the schema variable is instantiated with.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "SORT",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\hasSubFormulas",
+    "documentation": "Checks whether the instantiation of the formula schema variable has sub-terms that are formulas. It returns false for a formula of arity zero. The negated form `\\not\\hasSubFormulas` checks that no sub-term is a formula.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "a",
+            "type": "VARIABLE",
+            "description": "the formula schema variable whose instantiation is checked for formula sub-terms",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "whether the condition is negated (`\\not hasSubFormulas`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new sub-formula condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isAbstractOrInterface",
+    "documentation": "This variable condition checks if a given type denotes an abstract class or interface type.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "tr",
+            "type": "TYPE_RESOLVER",
+            "description": "the type resolver for the type to check",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negation",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isAbstractOrInterface`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new abstract-or-interface condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isArray",
+    "documentation": "This variable condition checks if an instantiation is an array.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "var",
+            "type": "VARIABLE",
+            "description": "the SchemaVariable to be checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "if the result is to be negated upon finding",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates an instance of this condition checking if an instantiation of a schema variable is an\n array or not",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isArrayLength",
+    "documentation": "A variable condition for the taclet construct `\\isArrayLength`, checking that a schema\n variable is instantiated with the implicit array length attribute.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "reference",
+            "type": "VARIABLE",
+            "description": "the schema variable which must be instantiated with the array length\n        attribute of some array type",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negation",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isArrayLength`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new array length condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isConstant",
+    "documentation": "This variable condition checks if an instantiation is a constant formula or term, i.e. its arity\n is equal to zero.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "t",
+            "type": "VARIABLE",
+            "description": "the term or formula schema variable which must be instantiated with a constant\n        (zero-arity) term",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isConstant`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new constant condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isEnumConst",
+    "documentation": "ensures that the given instantiation for the schemavariable denotes a constant of an enum type.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "reference",
+            "type": "VARIABLE",
+            "description": "the schema variable whose instantiation is checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates a condition that checks whether the schema variable is instantiated with an enum\n constant.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isFinal",
+    "documentation": "This variable condition checks if a given type denotes a final type.\n\n Final types are either primitive types or classes that are declared final or arrays of final\n types.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "tr",
+            "type": "TYPE_RESOLVER",
+            "description": "the type resolver for the type to check",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negation",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isFinal`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new final-type condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isInStrictFp",
+    "documentation": "This variable condition checks if a context is affected by the strictfp modifier",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "negation",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isInStrictFp`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new strict-fp condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isInterface",
+    "documentation": "The variable condition that holds if a schema variable is instantiated with a reference to an\n interface type. The qualifier `T` of `T.super` is a class or an interface. Only for a\n class is the receiver of the call the object `T.this`.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "var",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isLabeled",
+    "documentation": "Checks whether the given statement is labeled, i.e., actual a LabeledStatement. This information\n is obtained from the program prefix.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "stmtSV",
+            "type": "VARIABLE",
+            "description": "the program schema variable which must be instantiated with a labeled\n        statement",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isLabeled`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new is-labeled condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isLocalVariable",
+    "documentation": "Ensures the given ProgramElement denotes a local variable",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "var",
+            "type": "VARIABLE",
+            "description": "the schema variable which must be instantiated with a local (non-member) program\n        variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "neg",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isLocalVariable`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new local-variable condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isModelField",
+    "documentation": "This variable condition checks if the instantiation of a schemavariable (of\n type Field) refers to a Java field declared as \"model\".\n\n The negated condition is true if the instantiation refers to an instance\n or static or ghost field.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "field",
+            "type": "VARIABLE",
+            "description": "the schema variable which must be instantiated with a Java field",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isModelField`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new model-field condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isNumberLiteral",
+    "documentation": "Variable condition that checks whether the instantiation of a schema variable is a decimal number\n literal, i.e. whether the arithmetic meta constructs (such as `#add`) can decode it.\n \n\n\n Usage in a taclet: `\\varcond(\\isNumberLiteral(iz))`. Without this condition a rule like\n `add_literals` also matches non-ground arguments such as `Z(2(i))`, where the meta\n construct cannot compute a value.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "term",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isObserver",
+    "documentation": "A variable condition for the taclet construct `\\isObserver`, checking that a term schema\n variable is instantiated with an observer function and that the heap argument of the observer is\n the given heap term. If the heap schema variable is not yet instantiated, it is bound to the\n observer's heap argument.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "obs",
+            "type": "VARIABLE",
+            "description": "the term schema variable which must be instantiated with an observer function\n        application (an IObserverFunction)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "heap",
+            "type": "VARIABLE",
+            "description": "the term schema variable for the heap on which the observer is evaluated; it is\n        automatically instantiated with the observer's heap argument if not yet instantiated",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new observer condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isReference",
+    "documentation": "This variable condition checks if a schemavariable is instantiated with a reference or primitive\n type",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "TYPE_RESOLVER",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isReferenceArray",
+    "documentation": "This variable condition checks if an array component is of reference type",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "var",
+            "type": "VARIABLE",
+            "description": "the SchemaVariable to be checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "checkReferenceType",
+            "type": null,
+            "description": "the boolean flag which when is set (`true`) FIXME weigl:\n        this is not true! checkReferenceType is just the negated flag. checks for reference\n        otherwise for primitive type",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates an instance of this condition checking if array var has reference or primitive\n component type depending on the value of `checkReferenceType`",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isStaticField",
+    "documentation": "This variable condition checks if the instantiation of a schemavariable (of type Field) refers to\n a Java field declared as \"static\".\n\n The negated condition is true if the instantiation refers to an instance (non-static) field.\n\n Inspired by FieldTypeToSortCondition.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "field",
+            "type": "VARIABLE",
+            "description": "the schema variable which must be instantiated with a Java field",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isStaticField`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new static-field condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\isThisReference",
+    "documentation": "The variable condition that holds if a schema variable is instantiated with an unqualified this\n reference. The proof obligation of an instance method assumes that `this` is not null. A\n qualified this reference `T.this` does not satisfy the condition. Its value is a stored\n enclosing instance. No assumption excludes null for a stored enclosing instance.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "var",
+            "type": "VARIABLE",
+            "description": "the program schema variable which must be instantiated with a `this`\n        reference",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negation",
+            "type": null,
+            "description": "whether the condition is negated (`\\not isThisReference`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new this-reference condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\mayExpandMethod",
+    "documentation": "ensures that the given instantiation for the schemavariable denotes a method whose body may be\n expanded. For determining the method the callee and the arguments of the method are needed as\n arguments.\n \n\n\n A method may be inlinded if:\n \n\n * the method is private, or\n * the method is static, or\n * the method is final, or\n * the receiver class is final, or\n * the corresponding taclet option is set to relaxed inlining.\n \n",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "receiver",
+            "type": "VARIABLE",
+            "description": "program schema var for the receiver, may be null for class-local calls",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "methname",
+            "type": "VARIABLE",
+            "description": "non-null program schema var for the methodname",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "args",
+            "type": "VARIABLE",
+            "description": "non-null program schema var for the arguments of the call",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negation",
+            "type": null,
+            "description": "`true` iff the condition is to be negated",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiate a new variable condition.",
+        "negated": true
+      },
+      {
+        "parameters": [
+          {
+            "name": "methodName",
+            "type": "VARIABLE",
+            "description": "non-null program schema var for the methodname",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "args",
+            "type": "VARIABLE",
+            "description": "non-null program schema var for the arguments of the call",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negation",
+            "type": null,
+            "description": "`true` iff the condition is to be negated",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiate a new variable condition for class-local method calls without an explicit\n receiver.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\metaDisjoint",
+    "documentation": "A variable condition for the taclet construct `\\metaDisjoint`, checking that the two\n instantiations of the given term schema variables denote provably disjoint location sets.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "s1",
+            "type": "VARIABLE",
+            "description": "the first term schema variable; its instantiation is interpreted as a location set",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "s2",
+            "type": "VARIABLE",
+            "description": "the second term schema variable; its instantiation is interpreted as a location set",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new meta-disjoint condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\new",
+    "documentation": "Introduces a new schema variable into the taclet whose type is given either by an explicit Java type (`\\new(sv, T)`) or by a sort (`\\new(sv, S)`).",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "sv",
+            "type": "VARIABLE",
+            "description": "the schema variable representing the new variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "type",
+            "type": "JAVA_TYPE",
+            "description": "the Java type of the new variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates a condition that introduces `sv` with the given Java type.",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "sv",
+            "type": "VARIABLE",
+            "description": "the schema variable representing the new variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "peerSV",
+            "type": "SORT",
+            "description": "the schema variable that defines the type of the new variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates a condition that introduces `sv` with the type of the schema variable\n `peerSV`.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\newDependingOn",
+    "documentation": "class containing a pair of SchemaVariables, the first one being a TermSV, the second one a\nFormulaSV, representing a \"c new depending on phi\" statement within a varcond of a taclet",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "first",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "second",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "constructs a pair of variables given two SchemaVariables. The first SchemaVariable has to\noccur bound in the Taclet, while the second one can stand for an arbitrary term of formula,\nin order to model a pair of the not-free-in relation of a Taclet.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\newLabel",
+    "documentation": "This variable condition ensures that no other label of the same name exists in the context\n program or one of the schemavariable instantiations.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "sv",
+            "type": "VARIABLE",
+            "description": "the program schema variable of sort `LABEL` which must be instantiated with\n        a label not occurring elsewhere in the context program or the schema variable\n        instantiations",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new jump-label condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\newLocalVars",
+    "documentation": "For the loop scope rule, if a local program variable that may be altered by the loop appears\n in the frame condition,\n it is necessary to use the value *before* the loop first executes in the frame condition.\n \n\n To achieve this, this condition generates (1) the \"before\" version of each variable that may be\n written to by the loop\n MiscTools#getLocalOuts(ProgramElement, Services); (2) an update storing the value of each\n such PV in its \"before\" version,\n i.e., `{...||i_before := i||...`}; (3) the reverse of the update, to be applied to the\n frame condition, i.e.,\n `{...||i := i_before||...`}.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "varDeclsSV",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the variable declarations for the \"before\"\n        versions of the variables written by the loop are bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "updateBeforeSV",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the update\n        `{...||i_before := i||...`} is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "updateFrameSV",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the reverse update\n        `{...||i := i_before||...`} is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "bodySV",
+            "type": "VARIABLE",
+            "description": "the schema variable holding the loop body",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new local-variables condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\newTypeOf",
+    "documentation": "Introduces a new schema variable into the taclet that has the same type as the given schema variable.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "sv",
+            "type": "VARIABLE",
+            "description": "the schema variable representing the new variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "peerSV",
+            "type": "VARIABLE",
+            "description": "the schema variable that defines the type of the new variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates a condition that introduces `sv` with the type of the schema variable\n `peerSV`.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\notFreeIn",
+    "documentation": "Class contains a pair of SchemaVariables.\nThe first part has to match a [org.key_project.logic.op.QuantifiableVariable],\nthe second one has to match a Term in order to model a pair of the not-free-in relation of a\nTaclet.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "first",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "second",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "constructs a pair of variables given two SchemaVariables. The first SchemaVariable has to\noccur bound in the Taclet, while the second one can stand for an arbitrary term of formula,\nin order to model a pair of the not-free-in relation of a Taclet.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\reference",
+    "documentation": "This variable condition checks if a type is an enum type.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "resolver",
+            "type": "VARIABLE",
+            "description": "the type resolver to be checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "should the result be negated",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates a condition that checks if a type is a EnumDeclaration",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\removeAnnotation",
+    "documentation": "This variable condition can be used to create a copy of a SchemaVariable\n that has all instances of a specific Annotation removed from its\n TypeReference.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "store",
+            "type": "VARIABLE",
+            "description": "the SchemaVariable in which the new copy is stored.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "read",
+            "type": "VARIABLE",
+            "description": "the SchemaVariable that gets copied.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "annot",
+            "type": "STRING",
+            "description": "the fully qualified name of the Annotation to remove.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "create an instance of the variable condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\same",
+    "documentation": "Checks that the declaration types of the schema variable instantiations resolved by the two type resolvers are the same. The negated form `\\not\\same` checks that the types are different.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "fst",
+            "type": "TYPE_RESOLVER",
+            "description": "one of the SchemaVariable whose type is checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "snd",
+            "type": "TYPE_RESOLVER",
+            "description": "one of the SchemaVariable whose type is checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "mode",
+            "type": null,
+            "description": "an int encoding if testing of not same or not compatible",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates a condition that checks if the declaration types of the schemavariable's\n instantiations are unequal",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\sameObserver",
+    "documentation": "A variable condition that is satisfied if the two arguments are\n \n\n * schema variables,\n\n * their instantiations are terms of observer functions,\n\n * with the same function,\n\n * which as exactly one heap argument\n\n * and has got a dependency contract\n\n \n\n ,\n\n <h3>Limitations</h3>\n\n Currently, this and de.uka.ilkd.key.rule.metaconstruct.ObserverEqualityMetaConstruct only\n support observers with a single heap argument, that should be generalised.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "schema1",
+            "type": "VARIABLE",
+            "description": "first argument, must be schema variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "schema2",
+            "type": "VARIABLE",
+            "description": "2nd argument, must be schema variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Create a new condition",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "schema1",
+            "type": "VARIABLE",
+            "description": "first argument, must be schema variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "schema2",
+            "type": "VARIABLE",
+            "description": "2nd argument, must be schema variable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Create a new condition",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\scrictSub",
+    "documentation": "Checks that the declaration type resolved by the first type resolver is a strict subtype of the declaration type resolved by the second type resolver, i.e. a subtype that is not the same type. The trigger can also be written as `\\strict\\sub`.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "",
+            "type": "TYPE_RESOLVER",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "",
+            "type": "TYPE_RESOLVER",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\simplifyIfThenElseUpdate",
+    "documentation": "A variable condition for the taclet construct `\\simplifyIfThenElseUpdate`: it turns two\n updates guarded by a condition `phi` into a single parallel update whose right-hand sides\n are `if phi then r1 else r2` expressions, and binds the common condition to a formula\n schema variable.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "phi",
+            "type": "VARIABLE",
+            "description": "the formula schema variable guarding the two updates",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "u1",
+            "type": "VARIABLE",
+            "description": "the update schema variable applied if `phi` holds",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "u2",
+            "type": "VARIABLE",
+            "description": "the update schema variable applied if `phi` does not hold",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "commonFormula",
+            "type": "VARIABLE",
+            "description": "the formula schema variable to which the guard `phi` is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "result",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the merged update\n        `if phi then u1 else u2` is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new simplify-if-then-else-update condition.",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "phi",
+            "type": "VARIABLE",
+            "description": "the formula schema variable guarding the two updates",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "u1",
+            "type": "VARIABLE",
+            "description": "the update schema variable applied if `phi` holds",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "u2",
+            "type": "VARIABLE",
+            "description": "the update schema variable applied if `phi` does not hold",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "commonFormula",
+            "type": "VARIABLE",
+            "description": "the formula schema variable to which the guard `phi` is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "result",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the merged update\n        `if phi then u1 else u2` is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new simplify-if-then-else-update condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\static",
+    "documentation": "ensures that the given instantiation for the schemavariable denotes a static field",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "reference",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "the static reference condition checks if a suggested instantiation for a schema variable\n denotes a static reference. The flag negation allows to reuse this condition for ensuring non\n static references.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\staticMethodReference",
+    "documentation": "ensures that the given instantiation for the schemavariable denotes a static method. For\n determining the method the callee and the arguments of the method are needed as arguments.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "caller",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "methname",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "args",
+            "type": "VARIABLE",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "the static reference condition checks if a suggested instantiation for a schema variable\n denotes a static method call. The flag negation allows to reuse this condition for ensuring\n non static references.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\storeStmtIn",
+    "documentation": "Stores the given Statement, after substitution of SchemaVariables, into the given\n ProgramSV for later use in other conditions and transformers. The arguments are a\n ProgramSV and a JTerm, where the JTerm must contain a JavaBlock\n with a StatementBlock containing <emph>a single statement</emph> (that works, e.g., when\n passing an expression like\n `\\modality{#allmodal}{ while (#e) #body }\\endmodality(post)`); this statement is then\n stored (in the example the while statement).",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "resultVarSV",
+            "type": "VARIABLE",
+            "description": "the program schema variable to which the extracted statement is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "term",
+            "type": "TERM",
+            "description": "the term whose Java block contains the statement to store; the statement is\n        substituted with the current schema variable instantiations first",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new store-statement-in condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\storeTermIn",
+    "documentation": "Stores the given JTerm, after substitution of SchemaVariables, into the given\n SchemaVariable for later use in other conditions and transformers.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "resultVarSV",
+            "type": "VARIABLE",
+            "description": "the schema variable to which the (substituted) term is bound",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "term",
+            "type": "TERM",
+            "description": "the term to store; it is substituted with the current schema variable\n        instantiations first",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new store-term-in condition.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\sub",
+    "documentation": "Checks that the declaration type resolved by the first type resolver is a subtype of the declaration type resolved by the second type resolver. The negated form `\\not\\sub` checks that it is not a subtype.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "fst",
+            "type": "TYPE_RESOLVER",
+            "description": "one of the SchemaVariable whose type is checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "snd",
+            "type": "TYPE_RESOLVER",
+            "description": "one of the SchemaVariable whose type is checked",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "mode",
+            "type": null,
+            "description": "an int encoding if testing of not same or not compatible",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates a condition that checks if the declaration types of the schemavariable's\n instantiations are unequal",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "\\subFormulas",
+    "documentation": "Checks whether the instantiation of the formula schema variable has sub-terms that are formulas. This is the legacy trigger name for `\\hasSubFormulas`.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "a",
+            "type": "VARIABLE",
+            "description": "the formula schema variable whose instantiation is checked for formula sub-terms",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "negated",
+            "type": null,
+            "description": "whether the condition is negated (`\\not hasSubFormulas`)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Instantiates a new sub-formula condition.",
+        "negated": true
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  }
+]

@@ -1,0 +1,1212 @@
+[
+  {
+    "name": "#addCast",
+    "documentation": "Metaoperator that casts the first sub-term to the sort of the second sub-term if it is not\n already a subtype of that sort.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#arrayBaseInstanceOf",
+    "documentation": "Creates an `instance<Type>(..)` term for the component type of the array. The component\n type has to be a reference type.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#lengthReference",
+    "documentation": "Metaoperator that replaces an array expression by a field reference to its implicit\n `length` attribute.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "expr",
+            "type": "de.uka.ilkd.key.java.ast.expression.Expression",
+            "description": "the array expression contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates the array-length metaoperator.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#arrayPostDeclaration",
+    "documentation": "Replaces a local variable declaration ` #t #v[]; ` with `#t[] #v;`",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "sv",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#constantvalue",
+    "documentation": "Replace a program variable that is a compile-time constant with the value of the initializer",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#constructorCall",
+    "documentation": "The constructor call meta construct is used to handle a allocation expression like\n `new Class(...)`. Thereby it replaces the allocation expression by a method reference\n to an implict method called `<init>` that is mainly the constructor but in its\n normalform.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "newObjectSV",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": "TODO",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "consRef",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": "TODO",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates the metaconstruct",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#createBeforeLoopUpdate",
+    "documentation": "Initializes the \"before loop\" update needed for the modifiable clause.\n\n Only remembers the heaps of the context, not the changed local variables, although this is done\n for the built-in loop invariant rules, where they however are never used.\n\n NOTE: If the local variables should be remembered, we have to find a way to declare them globally\n in taclets, which currently is not possible for statically unknown lists of variables. Variable\n conditions cannot access the goal-local namespaces, only the global one.\n\n Expects as arguments the loop formula (for determining the relevant heap contexts) and three\n Skolem terms for the currently implemented heaps: The normal heap, the savedHeap for\n transactions, and the permissions heap.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#createFrameCond",
+    "documentation": "Creates the frame condition (aka \"modifiable clause\") for the given loop. Also accepts the\n pre-state update and extracts the symbols from there. New symbols in the pre-state update (like\n \"heap_BeforeLOOP\") are added to the namespaces. This is because the update is, for the loop scope\n invariant taclet, created by a variable condition; new symbols created there are not\n automatically stored in the proof, or will be generated/stored multiple times.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#createHeapAnonUpdate",
+    "documentation": "Creates the anonymizing update for the heap. Expects as arguments the loop formula (for\n determining the relevant heap contexts) and three Skolem terms for the currently implemented\n heaps: The normal heap, the savedHeap for transactions, and the permissions heap.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#createLocalAnonUpdate",
+    "documentation": "Expects a loop body and creates the anonymizing update\n `out_1:=anon_1||...||out_n:=anon_n`, where anon_1, ..., anon_n are the written\n variables in the loop body visible to the outside.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#createObject",
+    "documentation": "If an allocation expression `new Class(...)` occurs, a new object has to be created,\n in KeY this is quite similar to take it out of a list of objects and setting the implicit flag\n ` <created> ` to `true` as well as setting all fields of the object\n to their default values. For the complete procedure, the method creates the implicit method\n `<createObject>` which on its part calls another implicit method\n `lt;prepare>` for setting the fields values.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "newExpr",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": "The ProgramElement",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#wellFormedCond",
+    "documentation": "Creates the wellformedness condition for the given anonymizing heap terms if they apply for the\n current profile and modality type. At least generates the \"wellFormed(anon_heap_LOOP)\" condition\n for the anonymized standard heap.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#doBreak",
+    "documentation": "This class performs a labeled break. This means `\n  l1:l2:{l3:{l4:{break l3;}} ...}\n ` becomes `\n  l1:l2:{...}\n `",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "labeledBreak",
+            "type": "de.uka.ilkd.key.java.ast.statement.LabeledStatement",
+            "description": "the LabeledStatement contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates a do-break ProgramTransformer",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#enhancedforElim",
+    "documentation": "This class defines a meta operator to resolve an enhanced for loop - by transformation to a\n \"normal\" loop.\n\n This class is used to transform an enh. for loop over an iterable object into a while loop +\n surrounding statements.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "forStatement",
+            "type": "de.uka.ilkd.key.java.ast.statement.EnhancedFor",
+            "description": "the enhanced for loop to eliminate",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates a new enhanced for-loop elimination without an execution context.",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "execContextSV",
+            "type": "de.uka.ilkd.key.logic.op.ProgramSV",
+            "description": "the execution context.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "forStatement",
+            "type": "de.uka.ilkd.key.java.ast.statement.EnhancedFor",
+            "description": "the enhanced for loop to eliminate.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates a new enhanced for-loop elimination.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#enumconstantvalue",
+    "documentation": "resolve a program variable to an integer literal.\n\n If the PV is a enum constant, its index in the enum constant array is returned. If the PC is a\n reference to the nextToCreate field than the number of enum constants is returned.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#evaluateArguments",
+    "documentation": "The program transformer `#evaluateArguments`. It replaces a call by a block. The block\n evaluates the prefix and the arguments of the call into new local variables. Its last\n statement is the call on these variables.\n\n A call is a method invocation, a class instance creation expression, or an explicit\n constructor invocation `this(...)` or `super(...)`. The block declares one variable\n for the prefix and one for every argument, in this order. A prefix that is `this`,\n `super` or a type is kept unchanged. The call keeps its passive form `@(...)`. If\n the transformed element is an assignment `lhs = call`, the last statement of the block\n assigns the call to `lhs`.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "pe",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": "the call, or the assignment with the call as its right side",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates the transformer for a call.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#expandMethodBody",
+    "documentation": "Replaces the MethodBodyStatement shortcut with the full body, performs prefix adjustments in the\n body (execution context).",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "sv",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "mb",
+            "type": "de.uka.ilkd.key.java.ast.Statement",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#ExpandQueries",
+    "documentation": "Uses the class `QueryExpand` in order to insert query expansions in the term that the\n meta construct is applied on.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#forInitUnfoldTransformer",
+    "documentation": "Pulls the initializor out of a for-loop. Only receives the init as a parameter, not the whole\n for-loop.\n\n Example:\n\n \\pi for (init; guard; upd) body \\omega\n\n to:\n\n \\pi { init' for(; guard; upd) body } \\omega",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "loopInit",
+            "type": "de.uka.ilkd.key.java.ast.statement.LoopInit",
+            "description": "A loop initializer if called for a concrete program.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "programSV",
+            "type": "de.uka.ilkd.key.logic.op.ProgramSV",
+            "description": "A ProgramSV if called while parsing a taclet.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#forToWhile",
+    "documentation": "converts a for-loop to a while loop. Invariant and other rules cannot be performed on for but\n only on while loops.\n\n It makes uses of the ForToWhileTransformation to create a transformed loop body which is\n then put into the corresponding context.\n\n <h2>Example</h2>\n\n <pre>\n for (int i = 0; i < 100; i++) {\n     if (i == 2)\n         continue;\n     if (i == 3)\n         break;\n }\n </pre>\n\n is translated to\n\n <pre>\n _label1: {\n     int i = 0;\n     while (i < 100) {\n         _label0: {\n             if (i == 2)\n                 break _label0;\n             if (i == 3)\n                 break _label1;\n         }\n         i++;\n     }\n }\n </pre>",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "loop",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": "the LoopStatement contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "innerLabel",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": "the label used to handle continue",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "outerLabel",
+            "type": "de.uka.ilkd.key.java.ast.Statement",
+            "description": "the label used to handle break (only needed for do-while-loops)",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates an loop to while - ProgramTransformer",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#initArrayCreation",
+    "documentation": "Split an array creation expression with explicit array initializer, creating a creation\n expression with dimension expression and a list of assignments (-> Java language specification,\n 15.10)\n\n This meta construct delivers the creation expression",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "newObjectSV",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "newExpr",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#introAtPreDefs",
+    "documentation": "Transformer that introduces concrete prestate variables",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#isstatic",
+    "documentation": "Creates a true or false literal if the given program element is or is not a static variable\n reference.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "pe",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": "the instance of expression contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates a typeof ProgramTransformer",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#memberPVToField",
+    "documentation": "Metaoperator that translates a member program variable into the corresponding field function\n symbol. If the argument is already a field access, its field sub-term is returned.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#methodCall",
+    "documentation": "Symbolically executes a method invocation.\n\n \n\n\n This class is intentionally `final`. Its #transform runs on a fresh per-call copy\n (see there) so that the instance shared via the taclet base is never mutated and concurrent\n method-call expansions in the parallel prover do not race on the scratch instance fields. That\n delegation copies `this` by constructing a plain `MethodCall`; if a subclass existed\n and overrode any of the transform helpers, the copy would silently drop the override and run the\n wrong transformation. Forbidding subclasses keeps the copy faithful and the thread-safety\n argument sound. Behaviour is varied through the taclet/ProgramElement arguments, not by\n subclassing, so nothing is lost.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "result",
+            "type": "de.uka.ilkd.key.logic.op.ProgramSV",
+            "description": "the SchemaVariable that is used to keep the result",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "body",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": "the ProgramElement contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "body",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates the methodcall-MetaConstruct",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "sv",
+            "type": "de.uka.ilkd.key.logic.op.ProgramSV",
+            "description": "the schema variable that is either the execution context or keeps the result",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "body",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": "the ProgramElement contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates the methodcall-MetaConstruct with a single optional schema variable. The variable's\n program sort decides its role: an execution-context variable is passed as the execution\n context, a program variable as the holder of the call's result.",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "body",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": "the ProgramElement contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates the methodcall-MetaConstruct",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#resolveMultipleVarDecl",
+    "documentation": "Replaces a declaration of multiple variables by two variable declarations where the first one\n declares a single variable and the second one the remaining variables.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "sv",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#ObserverEquality",
+    "documentation": "This meta contruct allows one to prove equality (equivalence) of two observer terms if they\n belong to the same observer function symbol.\n \n\n\n It takes two arguments of any sort and the result is a formula.\n \n\n\n This construct is asymmetric. The second argument is the call with the base heap, i.e., the one\n with fewer created objects. The first argument is the one with the larger heap, i.e., after\n modification and with potentially more created objects.\n \n\n\n The construct implements the condition (9.10) in Sect. 9.4.4 in the new KeY book.\n \n\n\n It is probably less efficient than UseDependencyContractRule, however it is more\n generally applicable. It mitigates the problem, that in interactive proving the above builtin\n rule is often not available if desired.\n\n <h3>Limitation</h3>\n\n Currently it works only for observable functions that depend on a single heap. If applied to more\n than one heap than the secondary heaps must be equal and are not treated using dependency\n contracts.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "This constructor is probably only called from AbstractTermTransformer.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#postWork",
+    "documentation": "creates an assignment instantiationOf(#newObjectsV).$initialized = true",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "newObjectSV",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      },
+      {
+        "parameters": [
+          {
+            "name": "pv",
+            "type": "de.uka.ilkd.key.logic.op.ProgramVariable",
+            "description": "The ProgramVariable",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Used to create this Java statement programmatically. Do not use in taclet meta constructs!",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#reattachLoopInvariant",
+    "documentation": "Construct for re-attaching a loop invariant that otherwise would get lost after a transformation,\n for instance, the loop scope-based unwinding rule. Copied from the 2015 TimSort tweaks branch (by\n DS), original work by Richard. Changed extraction of active statement to also work with labeled\n loops.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "ls",
+            "type": "de.uka.ilkd.key.java.ast.statement.LoopStatement",
+            "description": null,
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#specialConstructorCall",
+    "documentation": "Metaoperator for a special constructor invocation (`this(...)` or `super(...)`). It\n replaces the invocation by a call to the implicit normal-form constructor with an explicit\n `this` or `super` prefix.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "consRef",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": "The constructor reference.",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#staticInitialisation",
+    "documentation": "Metaoperator that inserts a call to the implicit class initialiser when the program element\n accesses a static field or method, or creates an instance of a class that has to be initialised.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "expr",
+            "type": "de.uka.ilkd.key.java.ast.expression.Expression",
+            "description": "the program element that may need static initialisation",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates the static-initialisation metaoperator.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#switchToIf",
+    "documentation": "This class is used to perform program transformations needed for the symbolic execution of a\n switch-case statement.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "_switch",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": "the Statement contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates a switch-to-if ProgramTransformer",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#typeof",
+    "documentation": "Metaoperator that turns an expression or a type reference into a type reference for its type,\n preserving array dimensions and annotations.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "pe",
+            "type": "de.uka.ilkd.key.java.ast.ProgramElement",
+            "description": "the expression or type reference contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates the type-of metaoperator.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#unpack",
+    "documentation": "Metaoperator that splits a for-loop into a block with the initialiser statements followed by a\n for-loop with the same guard, updates, and body.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "loop",
+            "type": "de.uka.ilkd.key.java.ast.statement.For",
+            "description": "the for-loop contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "Creates the unpack metaoperator.",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#unwindLoop",
+    "documentation": "This class is used to perform program transformations needed for the symbolic execution of a\n loop. It unwinds the loop: e.g.\n\n <pre>\n `\n while ( i<10 ) {\n   i++\n `\n }\n </pre>\n\n becomes\n\n <pre>\n `\n if (i < 10)\n     l1: {\n         l2: {\n             i++;\n         `\n         while (i < 10) { i++; }\n     }\n }\n </pre>",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "loop",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": "the LoopStatement contained by the meta construct",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "innerLabel",
+            "type": "org.key_project.logic.op.sv.SchemaVariable",
+            "description": "The inner label SV",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "outerLabel",
+            "type": "de.uka.ilkd.key.java.ast.statement.LoopStatement",
+            "description": "The outer label SV",
+            "kind": null,
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "creates an unwind-loop ProgramTransformer",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#divideLCRMonomials",
+    "documentation": "Metaoperator for dividing the least common reducible (LCR) of two monomials by the first one: it\n keeps the variables of the second monomial that are missing in the first and divides its\n coefficient by the gcd of both coefficients.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#divideMonomials",
+    "documentation": "Metaoperator for dividing the second monomial by the first one, cancelling common variable\n factors and dividing the coefficients.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#add",
+    "documentation": "Metaoperator for adding two integer literals.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#BinaryAnd",
+    "documentation": "Metaoperator for the bitwise AND of two integer literals.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#BinaryOr",
+    "documentation": "Metaoperator for the bitwise OR of two integer literals.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#BinaryXOr",
+    "documentation": "Metaoperator for the bitwise XOR of two integer literals.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#div",
+    "documentation": "Metaoperator for dividing two integer literals with Java integer division semantics, including\n handling division by zero.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#eq",
+    "documentation": "Metaoperator for comparing two integer literals for equality.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#geq",
+    "documentation": "Metaoperator for checking whether the first integer literal is greater than or equal to the\n second.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#greater",
+    "documentation": "Metaoperator for checking whether the first integer literal is greater than the second.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#leq",
+    "documentation": "Metaoperator for checking whether the first integer literal is less than or equal to the second.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#less",
+    "documentation": "Metaoperator for checking whether the first integer literal is less than the second.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#mul",
+    "documentation": "Metaoperator for multiplying two integer literals.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#pow",
+    "documentation": "Computes the pow function for literals. Computation fails if second argument is negative or\n exceeds Integer.MAX_VALUE (the latter due to restrictions of class BigInteger).",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#ShiftLeft",
+    "documentation": "Metaoperator for shifting the first integer literal to the left by the second.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#ShiftRight",
+    "documentation": "Metaoperator for shifting the first integer literal to the right by the second.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "creates the transformer for performing a shift to the right",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "#sub",
+    "documentation": "Metaoperator for subtracting the second integer literal from the first.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": null,
+    "deprecated": false,
+    "aliases": [
+    ]
+  }
+]

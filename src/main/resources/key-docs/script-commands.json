@@ -1,0 +1,1298 @@
+[
+  {
+    "name": "@echo",
+    "documentation": "**Caution! This proof script command is deprecated, and may be removed soon!**\n\nAn internal command to switch on/off echoing of executed commands.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "command",
+            "type": "String",
+            "description": "",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Internal",
+    "deprecated": true,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "__obtain",
+    "documentation": "Command that applies a calculus rule All parameters are passed as strings and converted by the\n command. The parameters are:\n <ol>\n * #2 = <String>rule name</String>\n\n * on= key.core.logic.Term on which the rule should be applied to as String (find part of the\n rule)\n\n * formula= toplevel formula in which term appears in\n\n * occ = occurrence number\n\n * inst_= instantiation\n\n </ol>\n\nCommand that introduces a fresh variable with a given name and sort.\nExactly one of `such_that`, `equals`, or `from_goal` must be given.\n\nThe command should not be called directly, but is used internally by\nthe JML script support within KeY.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "var",
+            "type": "String",
+            "description": "Name of the variable to be instantiated.",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "such_that",
+            "type": "JTerm",
+            "description": "Condition that is to be established for the fresh variable.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "from_goal",
+            "type": "boolean",
+            "description": "Top-level formula in which the term appears.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "equals",
+            "type": "JTerm",
+            "description": "Represented term for which this is an abbreviation.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "JML",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "activate",
+    "documentation": "Reactivates the first open (not necessarily enabled) goal.\nThis can be useful after a 'leave' command to continue\nworking on a complicated proof where 'tryclose' should not\napply on certain branches temporarily, but where one still\nwants to finish the proof.\n\n",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "assertOpenGoals",
+    "documentation": "Halts the script if the expected number of open and enabled goals is not met.\n \n\n\n See exported documentation at Parameters at the end of this file.\n\nThe assert command checks if the number of open and enabled goals is equal to the given number.\nIf not, the script is halted with an error message.\n\nNote: This command was called \"assert\" originally.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "goals",
+            "type": "Integer",
+            "description": "",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "assume",
+    "documentation": "The assume statement for proof debugging purposes\n \n\n\n See exported documentation at @FormulaParameter at the end of this file.\n\nThe assume command is an **unsound** taclet rule and adds a formula to the antecedent of the current goal\nCan be used for debug and proof exploration purposes. Proof files for proofs with this command cannot\nbe reloaded.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "formula",
+            "type": "JTerm",
+            "description": "The formula to be assumed.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "auto",
+    "documentation": "The AutoCommand invokes the automatic strategy \"Auto\".\n \n\n\n See documentation of Parameters for more information.\n\nThe AutoCommand invokes the automatic strategy \"Auto\" of KeY (which is also launched by\nwhen clicking the \"Auto\" button in the GUI).\nIt can be used to try to automatically prove the current goal.\nUse with care, as this command may leave the proof in a incomprehensible state\nwith many open goals.\n\nUse the command with \"close\" to make sure the command succeeds for fails without\nchanges.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "all",
+            "type": "boolean",
+            "description": "*Deprecated*. Apply the strategy on all open goals. There is a better syntax for that now.",
+            "kind": "flag",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "steps",
+            "type": "int",
+            "description": "The maximum number of proof steps to be performed.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "matches",
+            "type": "String",
+            "description": "Run on the formula matching the given regex.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "breakpoint",
+            "type": "String",
+            "description": "When doing symbolic execution by auto, this option can be used to set a Java statement at which symbolic execution has to stop.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "modelsearch",
+            "type": "boolean",
+            "description": "Deprecated. Use arithmetic=modelsearch instead.",
+            "kind": "flag",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "arithmetic",
+            "type": "String",
+            "description": "Specify the arithmetic strategy to handle division and modulo operations:\n- *`basic`: Basic arithmetic support:\n  - Simplification of polynomial expressions\n  - Computation of Gröbner Bases for polynomials in the antecedent\n  - (Partial) Omega procedure for handling linear inequations\n- *`defOps`*: Automatically expand defined symbols like: `/`, `%`, `jdiv`, `jmod` ..., `int_RANGE`, ...\nIn addition, inequations are multiplied with each other where the product is bounded by an existing\ninequation (restricted such that termination is guaranteed).\n- *`modelsearch`*: Support for non-linear inequations and model search. In addition, this performs\n(a) multiplication of inequations with each other and (b) systematic case distinctions (cuts).\nThis method is guaranteed to find counterexamples for invalid goals that only contain polynomial\n(in)equations. Such counterexamples turn up as trivially unprovable goals. It is also able to prove many\nmore valid goals involving (in)equations, but will in general not terminate on such goals.\n",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "expandQueries",
+            "type": "boolean",
+            "description": "Automatically expand occurrences of query symbols using additional modalities on the sequent.",
+            "kind": "flag",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "classAxioms",
+            "type": "boolean",
+            "description": "Enable automatic and eager expansion of symbols. This expands class invariants, model methods and\nfields and invariants quite eagerly. May be an enabler (if a few definitions need to expanded),\nmay be a showstopper (if expansion increases the complexity on the sequent too much).",
+            "kind": "flag",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "dependencies",
+            "type": "boolean",
+            "description": "Enable dependency reasoning. In modular reasoning, the value of symbols may stay the same, without that its definition is known. May be an enabler, may be a showstopper.",
+            "kind": "flag",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "add",
+            "type": "String",
+            "description": "Additional rules to be used by the auto strategy. The rules have to be given as a\ncomma-separated list of rule names and rule set names. Each entry can be assigned to a priority\n(high, low, medium or a natural number) using an equals sign.\nCannot be combined with the 'only' parameter.\n",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "only",
+            "type": "String",
+            "description": "Limit the rules to be used by the auto strategy. The rules have to be given as a\ncomma-separated list of rule names and rule set names. Each entry can be assigned to a priority\n(high, low, medium or a natural number) using an equals sign.\nAll rules application which do not match the given names will be disabled.\nCannot be combined with the 'add' parameter.\n",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "axiom",
+    "documentation": "**Caution! This proof script command is deprecated, and may be removed soon!**\n\nThis command is deprecated and should not be used in new scripts.\nUse the equivalent `assume` command instead.\n\nThe axiom command adds a formula to the current sequent without proof obligation,\neffectively assuming it to be true. This is unsound and should only be used for\ntesting or debugging purposes.\n\n\nThe assume command is an **unsound** taclet rule and adds a formula to the antecedent of the current goal\nCan be used for debug and proof exploration purposes. Proof files for proofs with this command cannot\nbe reloaded.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "formula",
+            "type": "JTerm",
+            "description": "The formula to be assumed.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": true,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "branches",
+    "documentation": "The `branches` command manages branch selection in proofs with multiple open goals.\nIt maintains a stack of decision points and allows navigating between branches.\n\nThis is useful for focusing on specific branches of a proof or for systematically\nworking through all cases of a case distinction.\n\n#### Usage Examples\n- `branches push` - Pushes the current decision point onto the stack\n- `branches pop` - Pops the last decision point from the stack\n- `branches select branch=\"Case 1\"` - Selects a branch by name\n- `branches select child=0` - Selects a branch by child index\n- `branches single` - Selects the single non-main goal (for rules with one main goal)\n\n\nSelects or removes a branch in the proof tree, or restricts the automatic strategy\nto a selected branch.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "mode",
+            "type": "String",
+            "description": "The operation mode: 'push', 'pop', 'select', or 'single'",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          },
+          {
+            "name": "branch",
+            "type": "String",
+            "description": "The name of the branch to select (used with mode='select')",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "child",
+            "type": "Integer",
+            "description": "The child index to select (used with mode='select')",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "cheat",
+    "documentation": "Use this to close a goal unconditionally. This is unsound and should only\nbe used for testing and proof debugging purposes. It is similar to 'sorry'\nin Isabelle or 'admit' in Rocq.\n\n\n",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Internal",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "cut",
+    "documentation": "The command object CutCommand has as scriptcommand name \"cut\" As parameters: a formula with the\n id \"#2\"\n\nThe cut command makes a case distinction (a cut) on a formula on the current proof goal.\nFrom within JML scripts, the alias 'assert' is more common than using 'cut'.\nIf followed by a `\\by proof` suffix in JML, it refers the sequent where\nthe cut formula is introduced to the succedent (i.e. where it is to be established).",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "formula",
+            "type": "JTerm",
+            "description": "The formula to make the case distinction on.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+      "assert"
+    ]
+  },
+  {
+    "name": "dependency",
+    "documentation": "The DependencyContractCommand applies a dependency contract to a selected formula in the current\n goal. See documentation of Parameters for more information.\n\nThe dependency command applies a dependency contract to a specified term in the current goal.\nDependency contracts allow you to do modular reasoning. If for a heap-dependent function symbol,\nno changes occur inside the dependency set of this function, the result remains the same.\nThis can be applied to model methods, model fields or invariants.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "on",
+            "type": "JTerm",
+            "description": "The term to which the dependency contract should be applied. This term must occur in the current goal. And it must be the invocation of a heap-dependent observer function symbol.",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "heap",
+            "type": "JTerm",
+            "description": "The heap term to be compared against. If not given, the default heap is used.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "echo",
+    "documentation": "A simple \"echo\" command for giving feedback to human observers during lengthy executions.\n\nA simple \"print\" command for giving progress feedback to the\nhuman verfier during lengthy executions.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "message",
+            "type": "String",
+            "description": "The message to be printed.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "exit",
+    "documentation": "Terminates script execution immediately by throwing an InterruptedException.\nCan be used to conditionally abort script processing based on proof state.\n(In the future, there may try-catch blocks to react to this).\n\n\n",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "expand",
+    "documentation": "The `expand` command applies expansion rules to definitions and class invariants.\nIt finds and applies expansion taclets that match Definition_axiom_for or\nClass_invariant_axiom_for patterns in the current sequent.\n\nThis is useful for unfolding definitions during proof construction.\n\n#### Usage Examples\n- `expand on=\"someTerm\"` - Expands definitions matching the term pattern\n- `expand formula=\"x > 0\" occ=1` - Expands the first occurrence in the specified formula\n\n\nExpands method and class invariant definitions at a given location in the goal.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "on",
+            "type": "TermWithHoles",
+            "description": "A term pattern to match the expansion location against",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "occ",
+            "type": "Integer",
+            "description": "The occurrence number when multiple matches exist (starts at 0)",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "formula",
+            "type": "TermWithHoles",
+            "description": "A top-level formula in which to search for the expansion location",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "failonclosed",
+    "documentation": "**Caution! This proof script command is deprecated, and may be removed soon!**\n\nControls the behavior when a script encounters an already closed proof.\n\nWhen set to \"on\" (default): Throws a `ProofAlreadyClosedException` if a command attempts\nto operate on a closed proof. This is the recommended setting for scripts that expect\nspecific proof structures.\n\nWhen set to \"off\": Silently terminates script execution without throwing an exception.\nUseful for generic scripts that may encounter proofs of varying complexity where premature\nclosure is acceptable.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "command",
+            "type": "String",
+            "description": "'on' or 'off'. Any other value defaults to 'on'.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": true,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "focus",
+    "documentation": "The command \"focus\" allows you to select formulas from the current sequent\n to focus verification on. This means that all other formulas are discarded\n (i.e. hidden using hide_right, hide_left).\n\n Benefits are: The automation is guided into focussing on a relevant set of\n formulas.\n\n The selected set of sequent formulas can be regarded as an equivalent to an\n unsat core.\n\nThe command \"focus\" allows you to select formulas from the current sequent\nto focus verification on. This means that all other formulas are discarded\n(i.e. hidden using `hide_right`, `hide_left`).\n\nBenefits are: The automation is guided into focussing on a relevant set of\nformulas.\n\nThe selected set of sequent formulas can be regarded as an equivalent to a\nbelieved \"unsat core\" of the sequent.\n\n#### Examples:\n- `focus x > 2 ==> x > 1` only keeps the mentioned to formulas in the current goal\n  removing all other formulas that could distract the automation.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "toKeep",
+            "type": "SequentWithHoles",
+            "description": "The sequent containing the formulas to keep. It may contain placeholder symbols.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "hide",
+    "documentation": "Proof script command to hide formulas from the sequent.\n\n Usage:\n\n <pre>\n     hide \"f1, f2 ==> f3, f4\"\n </pre>\n\n All formulas in the parameter sequent are hidden using hide_left or using hide_right.\n\nThe hide command hides all formulas of the current proof goal that are in the given sequent.\nThe formulas in the given sequent are hidden using the taclets hide_left and hide_right.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "sequent",
+            "type": "Sequent",
+            "description": "The sequent containing the formulas to hide. Placeholders are allowed.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "instantiate",
+    "documentation": "instantiate var=a occ=2 with=\"a_8\" hide\n \n\n\n instantiate formula=\"\\forall int a; phi(a)\" with=\"a_8\"\n\nInstantiate a universally quantified formula (in the antecedent;\nor an existentially quantified formula in succedent) by a term.\nOne of `var` or `formula` must be specified. If `var` is given, the formula is determined by looking for\na particular occurrence of a quantifier over that variable name.\nIf `formula` is given, that quantified formula is used directly.\n`with` must be specified.\n\n#### Examples:\n\n* `instantiate var:a occ:2 with:a_8 hide`\n* `instantiate formula:\"\\forall int a; phi(a)\" with=\"a_8\"`",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "formula",
+            "type": "JTerm",
+            "description": "The toplevel quantified formula to instantiate. Placeholder matching symbols can be used.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "var",
+            "type": "String",
+            "description": "The name of the bound variable to instantiate.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "occ",
+            "type": "int",
+            "description": "The occurrence number of the quantifier over 'var' in the sequent starting at 1. Default is 1.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "hide",
+            "type": "boolean",
+            "description": "If given, the rule used for instantiation is the one that hides the instantiated formula to prevent it from being used for further automatic proof steps.",
+            "kind": "flag",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "with",
+            "type": "JTerm",
+            "description": "The term to instantiate the bound variable with. Must be given.",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "javascript",
+    "documentation": "This command allows to execute arbitrary JavaScript code. The code is executed in a context where\n the current selected goal is available as `goal` and a function `setVar(v,t)` is\n available to set an abbreviation (where `v` is the name of the variable including the\n leading `@` and `t` is either a term or a string that can be parsed as a term).\n \n\n\n Example:\n\n <pre>\n javascript {\n   var x = goal.getAntecedent().get(0).getFormula();\n   setVar(\"@myVar\", x);\n }\n </pre>\n\n This command is powerful but should be used with care, as it can easily lead to unsound proofs if\n used incorrectly.\n\nThis command allows to execute arbitrary JavaScript code. The code is executed in a context where\nthe current selected goal is available as `goal` and a function `setVar(v,t)` is\navailable to set an abbreviation (where `v` is the name of the variable including the\nleading `@` and `t` is either a term or a string that can be parsed as a term).\n\n#### Example:\n```\njavascript {\n  var x = goal.getAntecedent().get(0).getFormula();\n  setVar(\"@myVar\", x);\n}\n```\n\nThis command is powerful but should be used with care, as it can easily lead to unsound proofs if\nused incorrectly.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "script",
+            "type": "String",
+            "description": "The JavaScript code to execute.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Internal",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "leave",
+    "documentation": "Marks the current goal to be ignored by the macros.",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "let",
+    "documentation": "The *let* command lets you introduce entries to the abbreviation table.\n```\nlet @abbrev1=term1 ... @abbrev2=term2;\n```\nor\n```\nletf @abbrev1=term1 ... @abbrev2=term2;\n```\n**Arguments:**\n- varargs any key-value where *value* is a term and key is prefixed with `@`\n\nIf `letf` is used instead of `let`, existing bindings are overridden; otherwise a conflicting\nname results in an exception.\n\nEach argument is a key-value pair `@name=term`. With `let`, a name that is already\nbound results in an exception; `letf` overrides the existing binding.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "namedArgs",
+            "type": "Map",
+            "description": "Key-value pairs where key is the name of the abbreviation (starting with @) and value is a term.",
+            "kind": "positional",
+            "required": true,
+            "position": null,
+            "varargs": true
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+      "letf"
+    ]
+  },
+  {
+    "name": "macro",
+    "documentation": "Command to invoke a user-defined macro (like from UI)\n\n See Parameters for documentation.\n\nThe MacroCommand invokes one of KeY's macros. The macro must be registered to KeY's services.\n\nThe command takes the name of the macro as first argument, followed by optional\nparameters to configure the macro.\n\nThe macro is applied to the first open automatic goal in the proof.\n\n#### Examples:\n* `macro \"prop-split\"`\n* `macro \"auto-pilot\"`",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "macroName",
+            "type": "String",
+            "description": "Macro name",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          },
+          {
+            "name": "occ",
+            "type": "Integer",
+            "description": "Run on formula number \"occ\" parameter",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "matches",
+            "type": "String",
+            "description": "Run on formula matching the given regex",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "instantiations",
+            "type": "Map",
+            "description": "Macro parameters, given as varargs with prefix 'arg_'. E.g. arg_param1=value1",
+            "kind": "positional",
+            "required": true,
+            "position": null,
+            "varargs": true
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "onAll",
+    "documentation": "Executes a given block of script commands on all open goals.\nThe current goal is set to each open goal in turn while executing the block.\nIt expects exactly one positional argument, which is the block to be executed on each goal.\n\n#### Examples:\n* `onAll { smt solver=\"z3\"; }`\n* `onAll { auto; }`\n\n\n",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "oss",
+    "documentation": "Applies the one-step simplifier (OSS) to formulas in the current sequent.\nThe OSS applies built-in simplification rules like boolean normalization,\narithmetic simplifications, and equality reasoning.\n\nThe oss command applies the *one step simplifier* on the current proof goal.\nThis simplifier applies a set of built-in simplification rules to the formulas in the sequent.\nIt can be configured to apply the one step simplifier only on the antecedent or succedent.\nBy default, it is applied on both sides of the sequent.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "antecedent",
+            "type": "Boolean",
+            "description": "Application of the one step simplifier can be forbidden on the antecedent side by setting this option to false. Default is true.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "succedent",
+            "type": "Boolean",
+            "description": "Application of the one step simplifier can be forbidden on the succedent side by setting this option to false. Default is true.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "recentOnly",
+            "type": "Boolean",
+            "description": "Limit the application to the recently added or changed formulas. Deactivates the antecedent and succedent options.",
+            "kind": "flag",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "rewrite",
+    "documentation": "The `rewrite` command replaces occurrences of one term with another using rewrite taclets.\nIt searches for applicable rewrite rules that transform the `find` term into the `replace` term.\n\nIf some occurrences cannot be rewritten directly, the command applies a cut to establish\nthe replacement formula, ensuring the proof can continue.\n\n#### Examples\n- `rewrite find=\"x+y\" replace=\"y+x\";` //(mulbrich script syntax)\n- `rewrite find=`y+x` replace=`y+x`;` //(psdbg)\n\n\nRewrites all occurrences of a term pattern into a replacement term.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "find",
+            "type": "JTerm",
+            "description": "The term pattern to search for and replace",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "replace",
+            "type": "JTerm",
+            "description": "The replacement term to substitute for the found term",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "formula",
+            "type": "JTerm",
+            "description": "Optional top-level formula to restrict the search scope",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "rule",
+    "documentation": "Command that applies a calculus rule All parameters are passed as strings and converted by the\n command. The parameters are:\n <ol>\n * #2 = <String>rule name</String>\n\n * on= key.core.logic.Term on which the rule should be applied to as String (find part of the\n rule)\n\n * formula= toplevel formula in which term appears in\n\n * occ = occurrence number\n\n * inst_= instantiation\n\n </ol>\n\nThis command can be used to apply a calculus rule to the currently active open goal.\n\n#### Examples:\n- `rule cut inst_cutFormula: (a > 0)` applies the cut rule on the formula `a > 0` like the cut command.\n- `rule and_right on=(__ & __)` applies the rule `and_right` to the second occurrence\n    of a conjunction in the succedent.\n- `rule my_rule on=(f(x)) formula=\"f\\(.*search.*\\)\"` applies the rule `my_rule` to the term\n    `f(x)` in a formula matching the regular expression.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "rulename",
+            "type": "String",
+            "description": "Name of the rule to be applied.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          },
+          {
+            "name": "on",
+            "type": "TermWithHoles",
+            "description": "Term on which the rule should be applied to (matching the 'find' clause of the rule). This may contain placeholders.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "formula",
+            "type": "JTerm",
+            "description": "Top-level formula in which the term appears. This may contain placeholders.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "occ",
+            "type": "Integer",
+            "description": "Occurrence number if more than one occurrence matches. The first occurrence is 1. If ommitted, there must be exactly one occurrence.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "matches",
+            "type": "String",
+            "description": "Instead of giving the toplevl formula completely, a regular expression can be specified to match the toplevel formula.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "assumes",
+            "type": "SequentWithHoles",
+            "description": "If the rule has an `\\assumes` clause, this can be used to restrict the instantiations\n",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "instantiations",
+            "type": "Map",
+            "description": "Instantiations for term schema variables used in the rule.",
+            "kind": "positional",
+            "required": true,
+            "position": null,
+            "varargs": true
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "saveInst",
+    "documentation": "Saves the instantiation of a schema variable by the last taclet application into an abbreviation for later use.\nA nice use case is a manual loop invariant rule application, where the newly introduced anonymizing Skolem constants can be saved for later interactive instantiations.\nAs for the let command, it is not allowed to call this command multiple times with the same name argument (all names used for remembering instantiations are \"final\").\n\n\n",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Internal",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "saveNewName",
+    "documentation": "Special \"Let\" usually to be applied immediately after a manual rule application. Saves a new name\n introduced by the last TacletApp which matches certain criteria into an abbreviation for\n later use. A nice use case is a manual loop invariant rule application, where the newly\n introduced anonymizing Skolem constants can be saved for later interactive instantiations. As for\n the LetCommand, it is not allowed to call this command multiple times with the same name\n argument (all names used for remembering instantiations are \"final\").\n\nSpecial \"Let\" usually to be applied immediately after a manual rule application. Saves a new name\nintroduced by the last rule which matches certain criteria into an abbreviation for\nlater use. A nice use case is a manual loop invariant rule application, where the newly\nintroduced anonymizing Skolem constants can be saved for later interactive instantiations. As for\nthe let command, it is not allowed to call this command multiple times with the same name\nargument (all names used for remembering instantiations are \"final\").",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "abbreviation",
+            "type": "String",
+            "description": "The abbreviation to store the new name under, must start with @",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          },
+          {
+            "name": "matches",
+            "type": "String",
+            "description": "A regular expression to match the new name against, must match exactly one name",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Internal",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "schemaVar",
+    "documentation": "**Caution! This proof script command is deprecated, and may be removed soon!**\n\nDefines a schema variable that can be used in subsequent script commands.\n\nDefines a schema variable that can be used in subsequent commands.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "type",
+            "type": "String",
+            "description": "The type of schema variable: 'Formula' or a sort name",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          },
+          {
+            "name": "var",
+            "type": "String",
+            "description": "The name of the schema variable (must start with @)",
+            "kind": "positional",
+            "required": true,
+            "position": 1,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Internal",
+    "deprecated": true,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "script",
+    "documentation": "Includes and runs another script file.\n See Parameters for more documentation.\n\nIncludes and runs another script file.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "filename",
+            "type": "String",
+            "description": "The filename of the script to include. May be relative to the current script.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "select",
+    "documentation": "The SelectCommand selects a goal in the current proof. See documentation of Parameters\n for more information.\n\nThe select command selects a goal in the current proof.\nExactly one of the parameters must be given.\nThe next command will then continue on the selected goal.\n\n#### Examples:\n- `select formula: (x > 0)`\n- `select number: -2`\n- `select branch: \"Loop Invariant\"`",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "formula",
+            "type": "JTerm",
+            "description": "A formula defining the goal to select. May contain placeholder symbols. If there is a formula matching the given formula in multiple goals, the first one is selected.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "number",
+            "type": "Integer",
+            "description": "The number of the goal to select, starts with 0. Negative indices are also allowed: -1 is the last goal, -2 the second-to-last, etc.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "branch",
+            "type": "String",
+            "description": "The name of the branch to select. If there are multiple branches with the same name, the first one is selected.",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "set",
+    "documentation": "The `set` command configures various proof settings and strategy properties.\n\nIt can be used to:\n- Enable or disable the one-step simplifier (OSS)\n- Set the maximum number of automatic proof steps\n- Configure strategy-specific settings via key-value pairs\n- Manage a stack of settings configurations (push/pop)\n- Store user-defined data\n\nSettings changes persist for the remainder of the script execution unless popped from the stack.\n\n\nConfigures the automatic strategy and further proof settings by assigning\nkey-value pairs, e.g. `set oss false` or `set steps 100`.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "oss",
+            "type": "Boolean",
+            "description": "Enable/disable one-step simplification",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "steps",
+            "type": "Integer",
+            "description": "Maximum number of proof steps",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "settings",
+            "type": "Map",
+            "description": "key-value pairs to set",
+            "kind": "positional",
+            "required": true,
+            "position": null,
+            "varargs": true
+          },
+          {
+            "name": "stack",
+            "type": "String",
+            "description": "Push or pop the current settings to/from a stack of settings (mostly used internally)",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "userData",
+            "type": "String",
+            "description": "Set user-defined key-value pair (Syntax: userData:\"key:value\")",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "skip",
+    "documentation": "Does exactly nothing.\n\n",
+    "signatures": [
+      {
+        "parameters": [
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "smt",
+    "documentation": "Command to invoke an SMT solver on the current goal(s).\n\n See Parameters for documentation.\n\nThe smt command invokes an SMT solver on the current goal(s).\nBy default, it uses the Z3 solver on the first open automatic goal.\nIf the option 'all' is given, it runs on all open goals.\nIf the option 'solver' is given, it uses the specified solver(s) instead of Z3.\nMultiple solvers can be specified by separating their names with commas.\nThe available solvers depend on your system: KeY supports at least z3, cvc5.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "solver",
+            "type": "String",
+            "description": "",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "all",
+            "type": "boolean",
+            "description": "*Deprecated!* Apply the command on all open goals instead of only the first open automatic goal.",
+            "kind": "flag",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "timeout",
+            "type": "int",
+            "description": "",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "tryclose",
+    "documentation": "The `tryclose` command attempts to automatically close proof goals using the TryClose macro.\nIt applies automatic proof strategies to discharge open goals.\n\nThe command can target specific branches by number or name, or apply to all open goals.\nWith the `assertClosed` flag, it will fail the script if closure is not achieved.\n\n#### Usage Examples\n- `tryclose` - Applies TryClose to all open goals\n- `tryclose 5` - Tries to close the 5th goal\n- `tryclose branch` - Applies TryClose to the current branch only\n- `tryclose assertClosed` - Fails if the goal cannot be closed",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "steps",
+            "type": "Integer",
+            "description": "The maximum number of proof steps to perform",
+            "kind": "option",
+            "required": false,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "branch",
+            "type": "String",
+            "description": "The branch identifier: a number (goal index), 'branch' (current branch), or omitted (all goals)",
+            "kind": "positional",
+            "required": false,
+            "position": 0,
+            "varargs": false
+          },
+          {
+            "name": "assertClosed",
+            "type": "Boolean",
+            "description": "Fail the script if the target goal cannot be closed",
+            "kind": "flag",
+            "required": true,
+            "position": null,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "unhide",
+    "documentation": "Proof script command to insert formulas hidden earlier in the proof.\n\n Usage:\n\n <pre>\n     unhide \"f1, f2 ==> f3, f4\"\n </pre>\n\n All formulas in the parameter sequent are re-added to the sequent.\n\nThe unhide command re-inserts formulas that have been hidden earlier in the proof using the hide command.\nIt takes a sequent as parameter and re-inserts all formulas in this sequent that have been hidden earlier.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "sequent",
+            "type": "Sequent",
+            "description": "The sequent containing the formulas to be re-inserted. Placeholders are allowed.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Control",
+    "deprecated": false,
+    "aliases": [
+    ]
+  },
+  {
+    "name": "witness",
+    "documentation": "witness \"\\exists int x; phi(x)\" as=\"x_12\"\n \n\n\n witness \"\\forall int x; phi(x)\" as=\"x_13\"\n \n\n\n witness \"\\exists int x; phi(x)\" as=\"x_14\" cut=true\n\n Possibly with an assertion before to make sure that the formula is on the sequent.\n\nProvides a witness symbol for an existential or universal quantifier.\nThe given formula must be present on the sequent. Placeholders are allowed.\nThe command fails if the formula cannot be uniquely matched on the sequent.\nThe witness symbol `as` must be a valid identifier and not already used as function, predicate, or\nprogram variable name. The new function symbol is created as a Skolem constant.\n\n#### Example:\n\nIf the sequent contains the formula `\\exists int x; x > 0` in the antecedent then the command\n`witness \"\\exists int x; x > 0\" as=\"x_12\"` will introduce the witness symbol `x_12` for which \"x_12 > 0`\nholds and is added to the antecedent.",
+    "signatures": [
+      {
+        "parameters": [
+          {
+            "name": "as",
+            "type": "String",
+            "description": "The name of the witness symbol to be created.",
+            "kind": "option",
+            "required": true,
+            "position": null,
+            "varargs": false
+          },
+          {
+            "name": "formula",
+            "type": "TermWithHoles",
+            "description": "The formula containing the quantifier for which a witness should be provided. Placeholders are allowed.",
+            "kind": "positional",
+            "required": true,
+            "position": 0,
+            "varargs": false
+          }
+        ],
+        "documentation": "",
+        "negated": false
+      }
+    ],
+    "category": "Fundamental",
+    "deprecated": false,
+    "aliases": [
+    ]
+  }
+]
