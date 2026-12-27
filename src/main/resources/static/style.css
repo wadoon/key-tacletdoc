@@ -35,6 +35,7 @@
     --color-transformer: #d65d0e;
     --color-choice: #646480;
     --color-keyword: #b91c1c;
+    --color-string: #2e7d32;
     --color-ident: #475569;
     --color-taclet: #0e7490;
     --color-varcond: #0e7490;
@@ -306,6 +307,37 @@ a:focus {
 }
 .markdown p {
     margin: 0.4em 0;
+}
+.markdown pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.8em 1em;
+    overflow-x: auto;
+}
+.markdown pre code {
+    background: transparent;
+    padding: 0;
+}
+.hl-keyword,
+.hl-operator {
+    color: var(--color-keyword);
+}
+.hl-comment {
+    color: var(--muted);
+    font-style: italic;
+}
+.hl-string {
+    color: var(--color-string);
+}
+.hl-number {
+    color: var(--color-transformer);
+}
+.hl-annotation {
+    color: var(--color-predicate);
+}
+.hl-type {
+    color: var(--color-sort);
 }
 
 /* ---- 8. symbol badges ---- */

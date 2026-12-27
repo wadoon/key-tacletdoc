@@ -684,18 +684,18 @@ object Markdown {
                     .replace(regex, "")
                     .replaceAll(replacements)
                     .let(::dedentDoc)
-            unsafe { +renderer.render(parser.parse(text)) }
+            unsafe { +highlighted(text) }
         }
     }
 
-    fun String.renderMarkdown() {
-        renderer.render(parser.parse(this))
-    }
+    private fun highlighted(text: String): String = JavaHighlight.highlightJavaBlocks(renderer.render(parser.parse(text)))
 
-    fun render(text: String): String = renderer.render(parser.parse(text))
+    fun String.renderMarkdown(): String = highlighted(this)
+
+    fun render(text: String): String = highlighted(text)
 
     fun HTMLTag.markdown(text: String) {
-        unsafe { +renderer.render(parser.parse(text)) }
+        unsafe { +highlighted(text) }
     }
 
     val replacements =
