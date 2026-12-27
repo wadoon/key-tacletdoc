@@ -105,7 +105,7 @@ class TokenDocModule(
         val byType = index.filterIsInstance<TokenSymbol>().associateBy { it.tokenType }
         index.removeAll { it is TokenSymbol }
         for ((_, sym) in byType) {
-            val body = titles[sym.display]
+            val body = titles[sym.displayName]
             val title =
                 body
                     ?.replace(Regex("<[^>]+>"), " ")
@@ -114,7 +114,7 @@ class TokenDocModule(
                     ?.let { text ->
                         Regex("[.!?](\\s|\$)").find(text)?.let { text.substring(0, it.range.first + 1) } ?: text.take(120)
                     }
-            index += TokenSymbol(sym.display, sym.tokenType, title)
+            index += TokenSymbol(sym.displayName, sym.tokenType, title)
         }
     }
 

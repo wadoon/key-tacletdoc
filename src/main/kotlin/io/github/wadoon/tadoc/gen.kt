@@ -248,7 +248,7 @@ class TokenSymbol(
 ) : Symbol(display, "tokens.html", display, Type.TOKEN, title = title) {
     // The token reference page anchors each token as Token-<NAME>.
     override val anchor: String
-        get() = "Token-$display"
+        get() = "Token-$displayName"
 
     override val href: String
         get() = "$url#$anchor"
