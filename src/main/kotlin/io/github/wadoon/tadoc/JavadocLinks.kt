@@ -33,6 +33,60 @@ object JavadocLinks {
         }.getOrNull() ?: emptySet()
     }
 
+    /** Class Javadoc page, anchored at a matching constructor when one exists. */
+    fun constructorUrl(className: String, paramTypes: List<String>): String {
+        val base = urlForClass(className)
+        if (paramTypes.isEmpty()) return base
+        val cls = runCatching { Class.forName(className, false, JavadocLinks::class.java.classLoader) }.getOrNull()
+            ?: return base
+        val matches = cls.declaredConstructors.any { c -> c.parameterTypes.map { it.name } == paramTypes }
+        return if (matches) "$base#%3Cinit%3E(${paramTypes.joinToString(",")})" else base
+    }
+
+    /** Javadoc URL for a varcond signature (constructor matching by argument kinds). */
+    fun varcondSignatureUrl(name: String, signature: KeySignature): String? {
+        val className = varconds[name] ?: return null
+        val base = urlForClass(className)
+        val cls = runCatching { Class.forName(className, false, JavadocLinks::class.java.classLoader) }.getOrNull()
+            ?: return base
+        val kinds =
+            signature.parameters
+                .filter { it.type.isNotBlank() }
+                .map { argumentKind(it.type) }
+        if (kinds.any { it == null }) return base
+        val ctor =
+            cls.declaredConstructors.firstOrNull { c ->
+                val types = c.parameterTypes
+                val boolFirst = signature.negated
+                fun check(withBool: Boolean): Boolean {
+                    if (types.size != kinds.size + (if (withBool) 1 else 0)) return false
+                    if (withBool && types.last() != java.lang.Boolean.TYPE) return false
+                    return kinds.withIndex().all { (i, k) -> k!!.invoke(types[i]) }
+                }
+                if (boolFirst) check(true) || check(false) else check(false) || check(true)
+            } ?: return base
+        val pts = ctor.parameterTypes.map { it.name }
+        return if (pts.isEmpty()) base else "$base#%3Cinit%3E(${pts.joinToString(",")})"
+    }
+
+    private fun argumentKind(type: String): ((Class<*>) -> Boolean)? =
+        when (type) {
+            "VARIABLE" -> { c -> c.simpleName.contains("Variable") || c.simpleName.contains("SchemaVariable") || c.simpleName.contains("ProgramSV") }
+            "TYPE_RESOLVER" -> { c -> c.simpleName == "TypeResolver" }
+            "SORT" -> { c -> c.simpleName == "Sort" }
+            "TERM" -> { c -> c.simpleName in setOf("JTerm", "Term") }
+            "JAVA_TYPE" -> { c -> c.simpleName == "KeYJavaType" }
+            "STRING" -> { c -> c.name == "java.lang.String" }
+            else -> null
+        }
+
+    /** Javadoc URL for a code transformer signature. */
+    fun transformerSignatureUrl(name: String, signature: KeySignature): String? {
+        val className = transformers[name.removePrefix("#").lowercase()] ?: return null
+        val pt = signature.parameters.filter { it.type.isNotBlank() }.map { it.type }
+        return constructorUrl(className, pt)
+    }
+
     /** Javadoc URL for a signature parameter type, when hosted on javadoc.io for key.core 3.0.0. */
     fun typeUrl(typeName: String): String? {
         if ('.' !in typeName) {

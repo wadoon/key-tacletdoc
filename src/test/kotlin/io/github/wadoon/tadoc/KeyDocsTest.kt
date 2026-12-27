@@ -74,8 +74,10 @@ class VarcondJsonPageTest {
         assertTrue(html.contains("id=\"VARCOND-_APPLYUPDATEONRIGID\""))
         assertTrue(html.contains("Class contains a pair of SchemaVariables"))
         assertTrue(
-            html.contains("https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/rule/conditions/ContainsAssignmentCondition.html"),
-            "missing Javadoc link for containsAssignment",
+            html.contains(
+                "https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/rule/conditions/ContainsAssignmentCondition.html#%3Cinit%3E(org.key_project.logic.op.sv.SchemaVariable,boolean)",
+            ),
+            "missing constructor Javadoc link for containsAssignment",
         )
     }
 
@@ -189,13 +191,12 @@ class TransformersPageTest {
         val missing = entries.filter { JavadocLinks.transformerUrl(it.name) == null }.map { it.name }
         assertTrue(missing.isEmpty(), "missing Javadoc links: $missing")
         assertTrue(
-            htmlContains(render()),
-            "transformers page lacks Javadoc link for #unwindLoop",
+            render().contains(
+                "https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/rule/metaconstruct/UnwindLoop.html#%3Cinit%3E(org.key_project.logic.op.sv.SchemaVariable,org.key_project.logic.op.sv.SchemaVariable,de.uka.ilkd.key.java.ast.statement.LoopStatement)",
+            ),
+            "transformers page lacks constructor Javadoc link for #unwindLoop",
         )
     }
-
-    private fun htmlContains(html: String): Boolean =
-        html.contains("https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/rule/metaconstruct/UnwindLoop.html")
 
     @Test
     fun `transformer symbols link to the page`() {

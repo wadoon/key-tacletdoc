@@ -63,7 +63,7 @@ class TransformersPage(
                                 li {
                                     val params = sig.parameters.filter { it.type.isNotBlank() }
                                     val args = params.joinToString(", ") { parameterLabelHtml(it) }
-                                    val javadoc = JavadocLinks.transformerUrl(e.name)
+                                    val javadoc = JavadocLinks.transformerSignatureUrl(e.name, sig)
                                     div {
                                         code { unsafe { +"${e.name}($args)" } }
                                         if (javadoc != null) {

@@ -91,7 +91,7 @@ class VarcondDocPage(
                     li {
                         val params = sig.parameters.filter { it.type.isNotBlank() }
                         val arguments = params.joinToString(", ") { parameterLabelHtml(it) }
-                        val javadoc = JavadocLinks.varconds[meta.name]?.let(JavadocLinks::urlForClass)
+                        val javadoc = JavadocLinks.varcondSignatureUrl(meta.name, sig)
                         div {
                             code { unsafe { +"${meta.name}($arguments)" } }
                             if (javadoc != null) {
