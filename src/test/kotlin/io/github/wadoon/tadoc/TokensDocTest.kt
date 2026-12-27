@@ -74,11 +74,11 @@ class TokenIndexTest {
             .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
         val module = TokenDocModule(index, HashMap())
         module.addToIndex()
-        val find = index.filterIsInstance<TokenSymbol>().first { it.display == "FIND" }
+        val find = index.filterIsInstance<TokenSymbol>().first { it.displayName == "FIND" }
         assertEquals("tokens.html", find.url)
         assertTrue(find.href.endsWith("Token-FIND"))
         assertTrue(find.title?.startsWith("The pattern") == true, "title: ${find.title}")
-        val leq = index.filterIsInstance<TokenSymbol>().firstOrNull { it.display == "LESSEQUAL" }
+        val leq = index.filterIsInstance<TokenSymbol>().firstOrNull { it.displayName == "LESSEQUAL" }
         assertTrue(leq == null || leq.title == null)
     }
 }
