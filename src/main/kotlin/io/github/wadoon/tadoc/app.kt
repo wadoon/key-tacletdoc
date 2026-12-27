@@ -136,6 +136,7 @@ class GenDoc : CliktCommand() {
         scriptDoc.page(File(outputFolder, "scripts.html")).manifest()
         varcondDoc.page(File(outputFolder, "varcond.html")).manifest()
         generateIndex()
+        writeSearchIndex(outputFolder, symbols)
     }
 
     private fun copyStaticFiles() {

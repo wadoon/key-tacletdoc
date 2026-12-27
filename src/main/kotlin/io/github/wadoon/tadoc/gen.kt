@@ -20,6 +20,7 @@ package io.github.wadoon.tadoc
 
 import de.uka.ilkd.key.nparser.JavaKeYParser
 import de.uka.ilkd.key.nparser.JavaKeYParserBaseVisitor
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 fun execute(vararg args: String): String {
@@ -243,3 +244,40 @@ fun UsageIndex.add(
     used: Symbol,
     where: Symbol,
 ) = computeIfAbsent(used) { it -> ArrayList(1024) }.add(where)
+
+internal fun jsonEscape(s: String): String =
+    buildString(s.length) {
+        for (c in s) {
+            when {
+                c == '\\' -> append("\\\\")
+                c == '"' -> append("\\\"")
+                c == '\n' -> append("\\n")
+                c == '\r' -> append("\\r")
+                c == '\t' -> append("\\t")
+                c < ' ' -> append("\\u%04x".format(c.code))
+                else -> append(c)
+            }
+        }
+    }
+
+internal fun searchJsonEntry(s: Symbol): String {
+    val external = s is TokenSymbol || s.type == Symbol.Type.EXTERNAL
+    // page + "#" + anchor reconstructs the original href for externals too
+    val category = if (external) "" else s.url.substringBefore(".html")
+    return """{"name":"${jsonEscape(s.displayName)}","type":"${s.type.name}",""" +
+        """"page":"${jsonEscape(s.url)}","anchor":"${jsonEscape(s.anchor)}","category":"${jsonEscape(category)}"}"""
+}
+
+fun writeSearchIndex(
+    outputFolder: File,
+    index: Index,
+) {
+    File(outputFolder, "search.json").bufferedWriter().use { out ->
+        out.write("[")
+        index.forEachIndexed { i, s ->
+            if (i > 0) out.write(",\n")
+            out.write(searchJsonEntry(s))
+        }
+        out.write("]")
+    }
+}
