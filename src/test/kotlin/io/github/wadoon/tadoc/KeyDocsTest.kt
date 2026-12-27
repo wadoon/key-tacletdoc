@@ -73,6 +73,10 @@ class VarcondJsonPageTest {
         assertTrue(html.contains("id=\"VARCOND-_NOTFREEIN\""), "missing notFreeIn anchor")
         assertTrue(html.contains("id=\"VARCOND-_APPLYUPDATEONRIGID\""))
         assertTrue(html.contains("Class contains a pair of SchemaVariables"))
+        assertTrue(
+            html.contains("https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/rule/conditions/ContainsAssignmentCondition.html"),
+            "missing Javadoc link for containsAssignment",
+        )
     }
 
     @Test

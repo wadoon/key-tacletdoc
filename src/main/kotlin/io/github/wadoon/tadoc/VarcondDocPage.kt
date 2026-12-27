@@ -74,7 +74,14 @@ class VarcondDocPage(
                     li {
                         val params = sig.parameters.filter { it.type.isNotBlank() }
                         val arguments = params.joinToString(", ") { "${parameterLabel(it)}" }
-                        div { code { +"${meta.name}($arguments)" } }
+                        val javadoc = JavadocLinks.varconds[meta.name]?.let(JavadocLinks::urlForClass)
+                        div {
+                            code { +"${meta.name}($arguments)" }
+                            if (javadoc != null) {
+                                +" "
+                                a(href = javadoc, classes = "javadoc", target = "_blank") { +"Javadoc" }
+                            }
+                        }
                         if (sig.negated) {
                             div { code { +"\\not${meta.name}($arguments)" } }
                         }

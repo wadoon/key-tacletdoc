@@ -73,12 +73,19 @@ class MetaConstructsPage(
                 div.section {
                     id = keyMetaConstructAnchor(e.name)
                     h2 { +e.name }
+                    val javadoc = JavadocLinks.metaConstructs[e.name]?.let(JavadocLinks::urlForClass)
                     if (e.signatures.isNotEmpty()) {
                         val arity = e.signatures.maxOf { it.parameters.size }
-                        if (arity > 0) {
-                            div { code { +"${e.name}(${List(arity) { "term" }.joinToString(", ")})" } }
-                        } else {
-                            div { code { +"${e.name}(…)" } }
+                        div {
+                            if (arity > 0) {
+                                code { +"${e.name}(${List(arity) { "term" }.joinToString(", ")})" }
+                            } else {
+                                code { +"${e.name}(…)" }
+                            }
+                            if (javadoc != null) {
+                                +" "
+                                a(href = javadoc, classes = "javadoc", target = "_blank") { +"Javadoc" }
+                            }
                         }
                     }
                     if (e.documentation.isNotBlank()) {

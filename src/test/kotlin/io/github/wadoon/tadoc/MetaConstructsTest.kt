@@ -22,6 +22,10 @@ class MetaConstructsPageTest {
         }
         assertTrue(!html.contains("id=\"META_CONSTRUCT-#"), "hash leaked into anchor")
         assertTrue(html.contains("Metaoperator for adding two integer literals"), "documentation missing")
+        assertTrue(
+            html.contains("https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/rule/metaconstruct/arith/MetaAdd.html"),
+            "missing Javadoc link for #add",
+        )
         assertFalse(html.contains("id=\"META_CONSTRUCT-createObject\""), "program transformer on term page")
     }
 
