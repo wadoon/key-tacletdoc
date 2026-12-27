@@ -241,8 +241,8 @@ open class Symbol(
         "Symbol(displayName='$displayName', url='$url', target='$target', type=$type, ctx=$ctx, anchor='$anchor', href='$href')"
 }
 
-data class TokenSymbol(
-    val display: String,
+class TokenSymbol(
+    display: String,
     val tokenType: Int,
     title: String? = null,
 ) : Symbol(display, "tokens.html", display, Type.TOKEN, title = title) {
