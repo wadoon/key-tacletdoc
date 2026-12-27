@@ -287,9 +287,6 @@ class FileVisitor(
     val usageIndex: UsageIndex,
 ) : JavaKeYParserBaseVisitor<Unit>() {
     private lateinit var symbol: Symbol
-    private val printer: PrettyPrinterStr
-        get() = PrettyPrinterStr(index, symbol, true, usageIndex)
-
     override fun visitFile(ctx: JavaKeYParser.FileContext) {
         symbol = index.lookup(ctx)!!
         tagConsumer.div { id = symbol.anchor }
@@ -522,11 +519,10 @@ class FileVisitor(
 
     private fun DIV.printDefinition(ctx: ParserRuleContext) {
         // A pretty-printing failure must not abort the page and drop the
-        // symbol's heading/anchor (pp.kt has known unbalanced-parenthesis
-        // bugs): degrade to a placeholder instead.
+        // symbol's heading/anchor: degrade to a placeholder instead.
         val printed =
             try {
-                ctx.accept(printer)
+                pretty(ctx, index, symbol, usageIndex, printReferences = true)
             } catch (e: Exception) {
                 Tadoc.errordpln("Could not pretty-print definition: ${e.javaClass.simpleName}: ${e.message}")
                 null

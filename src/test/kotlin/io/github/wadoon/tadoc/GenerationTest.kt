@@ -62,6 +62,15 @@ class GenerationTest {
     }
 
     @Test
+    fun `definitions are rendered by the doc printer`() {
+        val html = File(generate(), "map.html").readText()
+        assertTrue(
+            html.contains("""class="paren-"""),
+            "definitions lack pretty-printer paren spans",
+        )
+    }
+
+    @Test
     fun `grammar token links and about link target the new key-docs site`() {
         val html = File(generate(), "map.html").readText()
         assertTrue(html.contains("key-docs/user/language/key-grammar/#Token-"))
