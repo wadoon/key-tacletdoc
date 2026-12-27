@@ -22,6 +22,21 @@ object JavaHighlight {
             "<pre><code class=\"language-java\">" + highlight(unescape(m.groupValues[1])) + "</code></pre>"
         }
 
+    private val rawPre = Regex("""<pre>(?!<code)(.*?)</pre>""", RegexOption.DOT_MATCHES_ALL)
+
+    /** Raw HTML `<pre>` blocks from KeY Javadoc carry markdown inline-code backticks
+     * around `{@code ...}`; drop lone backtick lines and highlight the block. */
+    fun highlightPreBlocks(html: String): String =
+        rawPre.replace(html) { m ->
+            val src =
+                unescape(m.groupValues[1])
+                    .lines()
+                    .filterNot { it.trim() == "`" }
+                    .joinToString("\n")
+                    .trim('\n')
+            "<pre><code class=\"language-java\">" + highlight(src) + "</code></pre>"
+        }
+
     private fun unescape(s: String): String =
         s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
             .replace("&#39;", "'").replace("&#x27;", "'").replace("&amp;", "&")

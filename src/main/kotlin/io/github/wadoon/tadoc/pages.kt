@@ -688,7 +688,8 @@ object Markdown {
         }
     }
 
-    private fun highlighted(text: String): String = JavaHighlight.highlightJavaBlocks(renderer.render(parser.parse(text)))
+    private fun highlighted(text: String): String =
+        JavaHighlight.highlightPreBlocks(JavaHighlight.highlightJavaBlocks(renderer.render(parser.parse(text))))
 
     fun String.renderMarkdown(): String = highlighted(this)
 

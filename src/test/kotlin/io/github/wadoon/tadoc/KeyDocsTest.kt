@@ -163,6 +163,10 @@ class TransformersPageTest {
         assertTrue(!html.contains("id=\"TRANSFORMER-#"), "hash leaked into anchor")
         assertTrue(html.contains("#addCast"))
         assertTrue(html.contains("casts the first sub-term"))
+        assertTrue(
+            html.contains("#unwindLoop(loop: SchemaVariable, innerLabel: SchemaVariable, outerLabel: LoopStatement)"),
+            "qualified parameter types not simplified",
+        )
     }
 
     @Test

@@ -41,6 +41,21 @@ class JavaHighlightTest {
     }
 
     @Test
+    fun `raw pre blocks from javadoc are highlighted and clean`() {
+        val json = """
+            [{"name":"#unwindLoop","documentation":"It unwinds the loop: e.g.\n\n <pre>\n `\n while ( i<10 ) {\n   i++\n `\n }\n </pre>","signatures":[]}]
+        """.trimIndent()
+        val entry = parseKeyDocs(json).single()
+        val html = Markdown.render(entry.documentation)
+        assertTrue(html.contains("<span class=\"hl-keyword\">while</span>"), html)
+        assertFalse(html.contains("`"), "stray markdown backtick in pre block: $html")
+        val text = html.replace(Regex("<[^>]+>"), "").replace("&lt;", "<").replace("&gt;", ">")
+        assertTrue(text.contains("while ( i<10 ) {"), "code content broken: $html")
+        assertFalse(html.contains("i<10"), "raw < not escaped: $html")
+        assertTrue(html.contains("<pre><code class=\"language-java\">"), html)
+    }
+
+    @Test
     fun `other languages and inline code stay untouched`() {
         val html = Markdown.render("```text\npublic class Foo {}\n```")
         assertFalse(html.contains("hl-keyword"), html)

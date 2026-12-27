@@ -37,9 +37,10 @@ class VarcondDocModule(
     }
 }
 
-/** `name: TYPE`, or just `TYPE` when the parameter has no name. */
+/** `name: TYPE`, or just `TYPE` when the parameter has no name; qualified types are shortened. */
 fun parameterLabel(p: KeyParameter): String {
-    val type = if (p.varargs) "${p.type}..." else p.type
+    val simple = p.type.substringAfterLast('.')
+    val type = if (p.varargs) "$simple..." else simple
     return if (p.name.isBlank()) type else "${p.name}: $type"
 }
 
