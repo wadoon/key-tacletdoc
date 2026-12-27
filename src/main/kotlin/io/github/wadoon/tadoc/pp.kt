@@ -85,6 +85,7 @@ class PrettyPrinterDoc(
                     closeParenthesis(t)
                 t.type == JavaKeYLexer.IDENT && t.text[0] == '#' ->
                     printSpan(t.text, "schema-variable", t.text.length)
+                t.type == JavaKeYLexer.IDENT -> visitIdentifier(t)
                 else -> {
                     val s = tokenSymbols.find { it.tokenType == t.type }
                     val text = htmlEscape(t.text)
@@ -100,6 +101,37 @@ class PrettyPrinterDoc(
                 }
             }
         return emit(doc, t.type, t.text.length)
+    }
+
+    /** Symbol types that define a named entity an identifier can refer to. */
+    private val namedEntityTypes =
+        setOf(
+            Symbol.Type.SORT, Symbol.Type.PREDICATE, Symbol.Type.FUNCTION,
+            Symbol.Type.TRANSFORMER, Symbol.Type.META_CONSTRUCT, Symbol.Type.DATATYPE,
+            Symbol.Type.RULESET, Symbol.Type.TACLET, Symbol.Type.CONTRACT,
+            Symbol.Type.INVARIANT, Symbol.Type.CATEGORY, Symbol.Type.OPTION,
+        )
+
+    /** An identifier names an entity: link it to its definition, never to the
+     * generic IDENT token; unknown identifiers stay plain text. */
+    private fun visitIdentifier(t: Token): Document {
+        val s =
+            if (printReferences) {
+                index.find { it.type in namedEntityTypes && it.displayName == t.text }
+            } else {
+                null
+            }
+        val text = htmlEscape(t.text)
+        val html =
+            if (s != null) {
+                usageIndex.add(s, currentContext)
+                val title = s.title?.replace("\"", "&quot;")
+                val tAttr = if (title.isNullOrBlank()) "" else " title=\"$title\""
+                "<a class=\"symbol ${s.type.name}\" href=\"${s.href}\"$tAttr>$text</a>"
+            } else {
+                text
+            }
+        return printSpan(html, "IDENT", t.text.length)
     }
 
     /** Token-like emission: inserts the spacing required between the previous

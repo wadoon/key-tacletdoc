@@ -188,6 +188,29 @@ class DeclRenderingTest {
     }
 
     @Test
+    fun `identifiers link to their defining entity, not the token page`() {
+        val f = Path.of("src/test/resources/rules/decls.key")
+        val index = Index()
+        val lexer = JavaKeYLexer(CharStreams.fromString(""))
+        (0..lexer.vocabulary.maxTokenType)
+            .filter { lexer.vocabulary.getLiteralName(it) != null }
+            .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
+        TokenDocModule(index, HashMap()).addToIndex()
+        val ctx = ParsingFacade.getParseRuleContext(ParsingFacade.parseFile(f))
+        ctx.accept(Indexer("decls.html", index))
+        val out = pretty(ctx, index, index.first(), HashMap(), true)
+        assertFalse(out.contains("#Token-IDENT"), "identifiers still link to the generic token page: [$out]")
+        assertTrue(
+            out.contains(Regex("href=\"decls.html#TACLET-getOfSeq2Map\"[^>]*>getOfSeq2Map<")),
+            "taclet name does not link to its defining entity: [$out]",
+        )
+        assertTrue(
+            out.contains(Regex("href=\"decls.html#FUNCTION-mapGet\"[^>]*>mapGet<")),
+            "function name does not link to its defining entity: [$out]",
+        )
+    }
+
+    @Test
     fun `generic function parameters render as angle brackets`() {
         val out = prettyDeclFile("decls.key")
         assertTrue(out.contains(Regex("""\n\s*T ident<T>\(T\);""")), "generic func decl broken: [$out]")
