@@ -261,6 +261,21 @@ class UsageIndexFile(
     }
 }
 
+/** Maps a rule file that is shipped inside the key.core resources to its
+ * location on the main branch of the KeY GitHub repository; returns `null`
+ * for sources that do not live in the KeY resources tree. */
+fun keySourceLink(
+    sourceName: String,
+    line: Int,
+): String? {
+    val normalized = sourceName.removePrefix("/")
+    return if (normalized.startsWith("de/uka/ilkd/key/")) {
+        "https://github.com/KeYProject/key/blob/main/key.core/src/main/resources/$normalized#L$line"
+    } else {
+        null
+    }
+}
+
 class DocumentationFile(
     target: File,
     val keyFile: Path,
@@ -543,7 +558,14 @@ class FileVisitor(
             }
             small {
                 val source = ctx.getStart().tokenSource
-                +"defined in: ${File(source.sourceName).name} Line: ${ctx.start.line} Offset :${ctx.start.charPositionInLine}"
+                val link = keySourceLink(source.sourceName, ctx.start.line)
+                +"defined in: "
+                if (link != null) {
+                    a(href = link) { +"${File(source.sourceName).name}" }
+                } else {
+                    +"${File(source.sourceName).name}"
+                }
+                +" Line: ${ctx.start.line} Offset :${ctx.start.charPositionInLine}"
             }
             /*div {
                 val file = ctx.start.tokenSource.sourceName
