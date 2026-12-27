@@ -143,6 +143,7 @@ class GenDoc : CliktCommand() {
         copyStaticFile("style.css")
         copyStaticFile("pure.min.css")
         copyStaticFile("grid-responsive-min.css")
+        copyStaticFile("search.js")
     }
 
     private fun copyStaticFile(s: String) {
