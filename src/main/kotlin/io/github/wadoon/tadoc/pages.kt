@@ -521,6 +521,16 @@ class FileVisitor(
     }
 
     private fun DIV.printDefinition(ctx: ParserRuleContext) {
+        // A pretty-printing failure must not abort the page and drop the
+        // symbol's heading/anchor (pp.kt has known unbalanced-parenthesis
+        // bugs): degrade to a placeholder instead.
+        val printed =
+            try {
+                ctx.accept(printer)
+            } catch (e: Exception) {
+                Tadoc.errordpln("Could not pretty-print definition: ${e.javaClass.simpleName}: ${e.message}")
+                null
+            }
         div("raw") {
             button(classes = "copy") {
                 type = ButtonType.button
@@ -528,7 +538,12 @@ class FileVisitor(
                 +"⧉"
             }
             code {
-                unsafe { +ctx.accept(printer) }
+                if (printed != null) {
+                    unsafe { +printed }
+                } else {
+                    +"(pretty-printing failed; raw source:)\n"
+                    +ctx.text
+                }
             }
             small {
                 val source = ctx.getStart().tokenSource

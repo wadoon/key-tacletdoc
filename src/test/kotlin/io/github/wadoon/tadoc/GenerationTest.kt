@@ -60,4 +60,16 @@ class GenerationTest {
         assertTrue(html.contains("""button class="copy""""))
         assertTrue(html.contains("""href="#SORT-Free""""))
     }
+
+    @Test
+    fun `all in-page links resolve to anchors`() {
+        val html = File(generate(), "map.html").readText()
+        val ids = Regex("""id="([^"]+)"""").findAll(html).map { it.groupValues[1] }.toSet()
+        val dangling =
+            Regex("""href="map\.html#([^"]+)"""").findAll(html)
+                .map { it.groupValues[1] }
+                .filterNot(ids::contains)
+                .toList()
+        assertTrue(dangling.isEmpty(), "dangling anchors: $dangling")
+    }
 }
