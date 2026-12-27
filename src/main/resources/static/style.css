@@ -436,3 +436,16 @@ a.anchor:focus {
         border-bottom: 1px solid var(--border);
     }
 }
+
+/* ---- 12. pretty-printed parenthesis pairing ---- */
+.paren-0 { color: #458588; }
+.paren-1 { color: #b16286; }
+.paren-2 { color: #cc241d; }
+.paren-3 { color: #d65d0e; }
+
+@media (prefers-color-scheme: dark) {
+    .paren-0 { color: #7fb3bc; }
+    .paren-1 { color: #cf8fc4; }
+    .paren-2 { color: #e5717c; }
+    .paren-3 { color: #e89a63; }
+}

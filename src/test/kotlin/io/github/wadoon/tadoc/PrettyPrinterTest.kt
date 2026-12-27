@@ -84,9 +84,11 @@ class PrettyPrinterTest {
     @Test
     fun `java in modality - statements on separate lines`() {
         val out = prettyFile("javaRules.key")
-        // program block of the `assignment` taclet: {.. #loc = #se; ...}
-        assertTrue(out.contains("#loc = #se;"), out)
-        assertFalse(out.contains("; ..."), out)
+        // single statement plus ellipsis stays inline: {.. #loc = #se; ...}
+        assertTrue(out.contains("#loc = #se; ..."), out)
+        // multi-statement program renders statement per line:
+        // {.. #typeof(#nse) #v0=#nse; return #v0; ...}
+        assertTrue(out.contains("\nreturn #v0;"), out)
     }
 }
 

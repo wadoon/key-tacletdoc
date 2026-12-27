@@ -145,10 +145,10 @@ class PrettyPrinterDoc(
             prefix.length + 1 + lines.sumOf { it.length + 2 } + 1 + suffix.length
         val html =
             htmlEscape(prefix) + "{" +
-                lines.joinToString("\\n") { htmlEscape(it) } +
+                lines.joinToString("\n") { htmlEscape(it) } +
                 "}" + htmlEscape(suffix)
         return if (inline) {
-            fancystring(html.replace("\\n", " "), visible - lines.size + 1)
+            fancystring(html.replace("\n", " "), visible - lines.size + 1)
         } else {
             fancystring(html, visible)
         }
@@ -158,21 +158,33 @@ class PrettyPrinterDoc(
      * operator spacing, schema-variable spans. */
     private fun prettyProgram(src: String): List<String> {
         val tokens =
-            Regex("#[A-Za-z0-9_]+|::|:=|==|!=|<=|>=|&&|\\|\\||->|\\.\\.\\.|[A-Za-z_][A-Za-z0-9_.$@]*|\\S")
+            Regex("#[A-Za-z0-9_]+|::|:=|==|!=|<=|>=|&&|\\|\\||->|\\.\\.\\.|\\.\\.|[A-Za-z_][A-Za-z0-9_.$@]*|\\S")
                 .findAll(src)
                 .map { it.value }
                 .toList()
         val noSpaceBefore = setOf(";", ",", ")", "]", ".", "::", "@")
         val noSpaceAfter = setOf("(", "[", ".", "::", "@", "!")
+        val openParenKeywords = setOf("if", "for", "while", "switch", "catch", "synchronized", "return")
         val out = mutableListOf<String>()
         val cur = StringBuilder()
         var depth = 0
         var prev: String? = null
+        var pendingSemi = false
         fun flush() {
             if (cur.isNotBlank()) out.add(cur.toString().trimEnd())
             cur.clear()
         }
         for (tok in tokens) {
+            if (pendingSemi) {
+                if (tok == ".." || tok == "...") {
+                    cur.append(" ").append(tok)
+                    prev = tok
+                    pendingSemi = false
+                    continue
+                }
+                flush()
+                pendingSemi = false
+            }
             if (tok == "}") {
                 flush()
                 depth = (depth - 1).coerceAtLeast(0)
@@ -189,11 +201,14 @@ class PrettyPrinterDoc(
             }
             if (tok == ";") {
                 cur.append(";")
-                flush()
+                pendingSemi = true
                 prev = tok
                 continue
             }
-            val space = prev != null && tok !in noSpaceBefore && prev !in noSpaceAfter
+            var space = prev != null && tok !in noSpaceBefore && prev !in noSpaceAfter &&
+                !(tok == "(" && prev != null && prev !in openParenKeywords)
+            if (tok == ".." || tok == "...") space = prev != null
+            if (prev == ".." || prev == "...") space = true
             if (space && cur.isNotEmpty() && !cur.endsWith(" ")) cur.append(" ")
             cur.append(tok)
             prev = tok
@@ -570,30 +585,22 @@ class PrettyPrinterDoc(
                             empty
                         }
                     ) +
-                    nest(INDENT, docOf(ctx.goalspecs())) + hardN() +
-                    nest(INDENT, docOf(ctx.modifiers()))
+                    nest(INDENT, docOf(ctx.goalspecs())) +
+                        (if (ctx.modifiers().children?.isNotEmpty() == true) {
+                            hardN() + nest(INDENT, docOf(ctx.modifiers()))
+                        } else {
+                            empty
+                        })
             } + semi
 
     override fun visitModifiers(ctx: JavaKeYParser.ModifiersContext): Document {
-        var d: Document = empty
-        repeat(ctx.rulesets().size) {
-            d = d + docOf(ctx.rulesets(0)) + hardN()
-        }
-
-        ctx.NONINTERACTIVE().firstOrNull().let {
-            d += docOf(it, hardN())
-        }
-
-        ctx.dname?.let {
-            d = d + docOf(ctx.DISPLAYNAME().first()) + accept(ctx.dname) + hardN()
-        }
-
-        ctx.htext?.let {
-            d = d + docOf(ctx.HELPTEXT().first()) + space + accept(it) + hardN()
-        }
-
-        ctx.triggers().forEach { d = d + accept(it) }
-        return d
+        val parts = mutableListOf<Document>()
+        ctx.rulesets().forEach { parts.add(docOf(it)) }
+        ctx.NONINTERACTIVE().firstOrNull()?.let { parts.add(docOf(it)) }
+        ctx.dname?.let { parts.add(docOf(ctx.DISPLAYNAME().first()) + accept(ctx.dname)) }
+        ctx.htext?.let { parts.add(docOf(ctx.HELPTEXT().first()) + space + accept(it)) }
+        ctx.triggers().forEach { parts.add(accept(it)) }
+        return if (parts.isEmpty()) empty else parts.reduce { a, b -> a + hardN() + b }
     }
 
     override fun visitSeq(ctx: JavaKeYParser.SeqContext?): Document = super.visitSeq(ctx)
