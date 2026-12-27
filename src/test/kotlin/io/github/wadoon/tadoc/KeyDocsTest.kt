@@ -82,10 +82,15 @@ class VarcondJsonPageTest {
     @Test
     fun `negated signatures show the not variant`() {
         val html = render()
+        val text = html.replace(Regex("<[^>]+>"), "")
         assertTrue(html.contains("\\not\\containsAssignment"), "negated variant missing")
-        assertTrue(html.contains("\\containsAssignment(x: VARIABLE)"), "signature syntax broken")
-        assertTrue(html.contains("\\not\\containsAssignment(x: VARIABLE)"), "negated signature syntax broken")
+        assertTrue(text.contains("\\containsAssignment(x: VARIABLE)"), "signature syntax broken")
+        assertTrue(text.contains("\\not\\containsAssignment(x: VARIABLE)"), "negated signature syntax broken")
         assertFalse(html.contains("negated</code>"), "constructor pseudo-parameter rendered")
+        assertTrue(
+            html.contains("https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/nparser/varexp/ArgumentType.html#VARIABLE"),
+            "parameter type not linked to Javadoc",
+        )
     }
 
     @Test
@@ -167,11 +172,30 @@ class TransformersPageTest {
         assertTrue(!html.contains("id=\"TRANSFORMER-#"), "hash leaked into anchor")
         assertTrue(html.contains("#addCast"))
         assertTrue(html.contains("casts the first sub-term"))
+        val text = html.replace(Regex("<[^>]+>"), "")
         assertTrue(
-            html.contains("#unwindLoop(loop: SchemaVariable, innerLabel: SchemaVariable, outerLabel: LoopStatement)"),
+            text.contains("#unwindLoop(loop: SchemaVariable, innerLabel: SchemaVariable, outerLabel: LoopStatement)"),
             "qualified parameter types not simplified",
         )
+        assertTrue(
+            html.contains("https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/java/ast/statement/LoopStatement.html"),
+            "parameter type not linked to Javadoc",
+        )
     }
+
+    @Test
+    fun `all code transformers resolve a Javadoc class link`() {
+        val entries = KeyDocs.load(KeyDocsSource()).transformers
+        val missing = entries.filter { JavadocLinks.transformerUrl(it.name) == null }.map { it.name }
+        assertTrue(missing.isEmpty(), "missing Javadoc links: $missing")
+        assertTrue(
+            htmlContains(render()),
+            "transformers page lacks Javadoc link for #unwindLoop",
+        )
+    }
+
+    private fun htmlContains(html: String): Boolean =
+        html.contains("https://javadoc.io/doc/org.key-project/key.core/3.0.0/de/uka/ilkd/key/rule/metaconstruct/UnwindLoop.html")
 
     @Test
     fun `transformer symbols link to the page`() {

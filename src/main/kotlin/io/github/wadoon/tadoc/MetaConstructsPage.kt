@@ -97,7 +97,7 @@ class MetaConstructsPage(
                         }
                         for (p in sig.parameters.filter { it.type.isNotBlank() && it.description.isNotBlank() }) {
                             div {
-                                code { +parameterLabel(p) }
+                                code { unsafe { +parameterLabelHtml(p) } }
                                 +" — "
                                 unsafe { +inlineMarkdown(p.description) }
                             }

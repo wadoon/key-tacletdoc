@@ -44,6 +44,23 @@ fun parameterLabel(p: KeyParameter): String {
     return if (p.name.isBlank()) type else "${p.name}: $type"
 }
 
+/** Like [parameterLabel] but links the type to its Javadoc page when available (HTML). */
+fun parameterLabelHtml(p: KeyParameter): String {
+    val simple = htmlEscapeAttr(p.type.substringAfterLast('.').replace('$', '.'))
+    val typeUrl = JavadocLinks.typeUrl(p.type)
+    val typeHtml =
+        if (typeUrl != null) {
+            "<a class=\"javadoc-type\" href=\"$typeUrl\" target=\"_blank\">$simple</a>"
+        } else {
+            simple
+        }
+    val label = if (p.varargs) "$typeHtml..." else typeHtml
+    return if (p.name.isBlank()) label else "${htmlEscapeAttr(p.name)}: $label"
+}
+
+private fun htmlEscapeAttr(s: String): String =
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
 /** Renders a short markdown snippet (parameter description) without its wrapping paragraph. */
 fun inlineMarkdown(text: String): String =
     Markdown.render(text.trim()).trim().removePrefix("<p>").removeSuffix("</p>")
@@ -73,17 +90,17 @@ class VarcondDocPage(
                 meta.signatures.forEach { sig ->
                     li {
                         val params = sig.parameters.filter { it.type.isNotBlank() }
-                        val arguments = params.joinToString(", ") { "${parameterLabel(it)}" }
+                        val arguments = params.joinToString(", ") { parameterLabelHtml(it) }
                         val javadoc = JavadocLinks.varconds[meta.name]?.let(JavadocLinks::urlForClass)
                         div {
-                            code { +"${meta.name}($arguments)" }
+                            code { unsafe { +"${meta.name}($arguments)" } }
                             if (javadoc != null) {
                                 +" "
                                 a(href = javadoc, classes = "javadoc", target = "_blank") { +"Javadoc" }
                             }
                         }
                         if (sig.negated) {
-                            div { code { +"\\not${meta.name}($arguments)" } }
+                            div { code { unsafe { +"\\not${meta.name}($arguments)" } } }
                         }
                         if (sig.documentation.isNotBlank()) {
                             div("markdown") { unsafe { +Markdown.render(sig.documentation) } }
@@ -92,7 +109,7 @@ class VarcondDocPage(
                             ul {
                                 params.filter { it.description.isNotBlank() }.forEach { p ->
                                     li {
-                                        code { +parameterLabel(p) }
+                                        code { unsafe { +parameterLabelHtml(p) } }
                                         +" — "
                                         unsafe { +inlineMarkdown(p.description) }
                                     }

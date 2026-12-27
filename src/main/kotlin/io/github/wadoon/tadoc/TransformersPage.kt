@@ -62,14 +62,21 @@ class TransformersPage(
                             for (sig in e.signatures) {
                                 li {
                                     val params = sig.parameters.filter { it.type.isNotBlank() }
-                                    val args = params.joinToString(", ") { parameterLabel(it) }
-                                    div { code { +"${e.name}($args)" } }
+                                    val args = params.joinToString(", ") { parameterLabelHtml(it) }
+                                    val javadoc = JavadocLinks.transformerUrl(e.name)
+                                    div {
+                                        code { unsafe { +"${e.name}($args)" } }
+                                        if (javadoc != null) {
+                                            +" "
+                                            a(href = javadoc, classes = "javadoc", target = "_blank") { +"Javadoc" }
+                                        }
+                                    }
                                     if (sig.documentation.isNotBlank()) {
                                         div("markdown") { unsafe { +Markdown.render(sig.documentation) } }
                                     }
                                     for (p in params.filter { it.description.isNotBlank() }) {
                                         div {
-                                            code { +parameterLabel(p) }
+                                            code { unsafe { +parameterLabelHtml(p) } }
                                             +" — "
                                             unsafe { +inlineMarkdown(p.description) }
                                         }
