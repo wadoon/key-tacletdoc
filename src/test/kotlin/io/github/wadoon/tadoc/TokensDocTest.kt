@@ -12,8 +12,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-class TokensDocTest {
-    private val sampleMd =
+private val sampleMd =
         """
         # KeY Token Reference
 
@@ -111,7 +110,7 @@ class TokensPageTest {
     private val realDoc: String =
         TokenDocModule::class.java.getResourceAsStream("/docs/tokens.md")!!.use { it.readBytes().decodeToString() }
 
-    private fun renderedPage(md: String = realDoc): String {
+    private fun renderedPage(md: String = sampleMd): String {
         val index = Index()
         val cats = parseTokensDoc(md, literalToSymbolic())
         val f = java.nio.file.Files.createTempFile("tokens", ".html").toFile()
@@ -137,7 +136,7 @@ class TokensPageTest {
 
     @Test
     fun `undescribed tokens get placeholder entries`() {
-        val html = renderedPage()
+        val html = renderedPage(sampleMd)
         assertTrue(html.contains("id=\"Token-LESSEQUAL\""))
         assertTrue(html.contains("KeY grammar token"))
     }
