@@ -46,3 +46,37 @@ class KeyDocsTest {
         assertTrue(ex.message!!.contains("varconds.json"))
     }
 }
+
+class VarcondJsonPageTest {
+    private fun render(): String {
+        val index = Index()
+        val module = VarcondDocModule(index, HashMap())
+        val f = java.nio.file.Files.createTempFile("varcond", ".html").toFile()
+        module.page(f).manifest()
+        return f.readText()
+    }
+
+    @Test
+    fun `varconds render from bundled json`() {
+        val html = render()
+        assertTrue(html.contains("id=\"VARCOND-_NOTFREEIN\""), "missing notFreeIn anchor")
+        assertTrue(html.contains("id=\"VARCOND-_APPLYUPDATEONRIGID\""))
+        assertTrue(html.contains("Class contains a pair of SchemaVariables"))
+    }
+
+    @Test
+    fun `negated signatures show the not variant`() {
+        val html = render()
+        assertTrue(html.contains("\\not\\containsAssignment"), "negated variant missing")
+    }
+
+    @Test
+    fun `varcond symbols point to the page with a tooltip`() {
+        val index = Index()
+        VarcondDocModule(index, HashMap()).addToIndex()
+        val s = index.first { it.displayName == "\\notFreeIn" }
+        assertEquals("varcond.html", s.url)
+        assertTrue(s.href.endsWith("#VARCOND-_NOTFREEIN"), s.href)
+        assertTrue(s.title?.startsWith("Class contains a pair") == true, "title: ${s.title}")
+    }
+}
