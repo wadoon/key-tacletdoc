@@ -88,9 +88,11 @@ class PrettyPrinterDoc(
                 else -> {
                     val s = tokenSymbols.find { it.tokenType == t.type }
                     val text = htmlEscape(t.text)
+                    val title = s?.title?.replace("\"", "&quot;")
+                    val tAttr = if (title.isNullOrBlank()) "" else " title=\"$title\""
                     val html =
                         if (s != null && printReferences) {
-                            "<a class=\"token\" href=\"${s.href}\">$text</a>"
+                            "<a class=\"token\" href=\"${s.href}\"$tAttr>$text</a>"
                         } else {
                             text
                         }

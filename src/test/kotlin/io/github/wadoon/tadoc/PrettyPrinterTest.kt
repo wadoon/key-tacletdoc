@@ -180,6 +180,10 @@ class DeclRenderingTest {
         val out = pretty(ctx, index, index.first(), HashMap(), true)
         assertTrue(out.contains("tokens.html#Token-"), "token links not internal: [$out]")
         assertFalse(out.contains("key-docs/user/language/key-grammar"), "external token link remains")
+        assertTrue(
+            out.contains(Regex("href=\"tokens.html#Token-FIND\" title=\"[^\"]+\"")),
+            "token link without description title: [$out]",
+        )
     }
 
     @Test
