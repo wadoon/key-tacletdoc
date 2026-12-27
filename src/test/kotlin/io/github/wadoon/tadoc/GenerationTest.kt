@@ -198,6 +198,18 @@ class GenerationTest {
     }
 
     @Test
+    fun `keywords and names have distinct colours`() {
+        val dir = generate()
+        val css = File(dir, "style.css").readText()
+        assertTrue(css.contains(".raw code .keyword a.token"), "keyword colour rule missing")
+        assertTrue(css.contains("--color-keyword"), "keyword colour token missing")
+        assertTrue(css.contains(".symbol.sort"), "sort colour rule missing")
+        val html = File(dir, "map.html").readText()
+        assertTrue(html.contains("class=\"symbol sort\""), "symbol classes not lowercase for CSS")
+        assertTrue(html.contains("keyword"), "keyword tokens not classed")
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))

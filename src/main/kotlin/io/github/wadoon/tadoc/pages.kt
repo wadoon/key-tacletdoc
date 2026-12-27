@@ -247,7 +247,7 @@ class UsageIndexFile(
                         .forEach {
                             ul {
                                 li {
-                                    a(href = it.href, classes = "symbol ${it.type}") {
+                                    a(href = it.href, classes = "symbol ${it.type.name.lowercase()}") {
                                         +(it.displayName + " (${it.type}) ")
                                     }
                                 }

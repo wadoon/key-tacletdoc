@@ -97,11 +97,27 @@ class PrettyPrinterDoc(
                         } else {
                             text
                         }
-                    printSpan(html, vocabulary.getDisplayName(t.type), t.text.length)
+                    val classes =
+                        if (isKeywordToken(t)) "${vocabulary.getDisplayName(t.type)} keyword"
+                        else vocabulary.getDisplayName(t.type)
+                    printSpan(html, classes, t.text.length)
                 }
             }
         return emit(doc, t.type, t.text.length)
     }
+
+    private val literalTokenTypes =
+        setOf(
+            JavaKeYLexer.INT_LITERAL, JavaKeYLexer.HEX_LITERAL, JavaKeYLexer.BIN_LITERAL,
+            JavaKeYLexer.FLOAT_LITERAL, JavaKeYLexer.DOUBLE_LITERAL, JavaKeYLexer.REAL_LITERAL,
+            JavaKeYLexer.CHAR_LITERAL, JavaKeYLexer.STRING_LITERAL, JavaKeYLexer.QUOTED_STRING_LITERAL,
+        )
+
+    private val punctuationTokens = setOf(",", ";", ":", ".", "(", ")", "{", "}", "[", "]", "@", "..", "...")
+
+    /** Grammar keywords and operators get their own colour, distinct from names. */
+    private fun isKeywordToken(t: Token): Boolean =
+        t.type !in literalTokenTypes && t.text !in punctuationTokens
 
     /** Symbol types that define a named entity an identifier can refer to. */
     private val namedEntityTypes =
@@ -127,7 +143,7 @@ class PrettyPrinterDoc(
                 usageIndex.add(s, currentContext)
                 val title = s.title?.replace("\"", "&quot;")
                 val tAttr = if (title.isNullOrBlank()) "" else " title=\"$title\""
-                "<a class=\"symbol ${s.type.name}\" href=\"${s.href}\"$tAttr>$text</a>"
+                "<a class=\"symbol ${s.type.name.lowercase()}\" href=\"${s.href}\"$tAttr>$text</a>"
             } else {
                 text
             }
@@ -414,7 +430,7 @@ class PrettyPrinterDoc(
         val html =
             if (s != null) {
                 usageIndex.add(s, currentContext)
-                "<a href=\"${s.href}\" class=\"symbol ${s.type.name}\">$text</a>"
+                "<a href=\"${s.href}\" class=\"symbol ${s.type.name.lowercase()}\">$text</a>"
             } else {
                 if (printReferences) Tadoc.errordpln("Could not found symbol for $text : ${types.toList()}")
                 text
@@ -779,7 +795,7 @@ class PrettyPrinterDoc(
                 usageIndex.add(sym, currentContext)
                 val title = sym.title?.replace("\"", "&quot;")
                 val t = if (title.isNullOrBlank()) "" else " title=\"$title\""
-                "<a class=\"symbol VARCOND\" href=\"${sym.href}\"$t>$text</a>"
+                "<a class=\"symbol varcond\" href=\"${sym.href}\"$t>$text</a>"
             } else {
                 text
             }
