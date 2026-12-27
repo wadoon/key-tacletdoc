@@ -244,8 +244,8 @@ open class Symbol(
 data class TokenSymbol(
     val display: String,
     val tokenType: Int,
-    val title: String? = null,
-) : Symbol(display, "tokens.html", display, Type.TOKEN) {
+    title: String? = null,
+) : Symbol(display, "tokens.html", display, Type.TOKEN, title = title) {
     // The token reference page anchors each token as Token-<NAME>.
     override val anchor: String
         get() = "Token-$display"
