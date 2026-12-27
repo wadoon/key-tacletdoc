@@ -71,7 +71,26 @@ boundaries (render width 100).
 - **Kept**: cross-reference links (`ref()`/`visitFuncpred_name`/`visitSortId`)
   and `schema-variable` spans as `fancystring`s.
 
+### 1b. Pretty-print Java inside modalities (approved addition)
+
+The KeY parser delivers modality bodies as one raw `PROGRAM` token (e.g.
+`{.. #loc = #se; ..}` between `\modality{#allmodal}` and `\endmodality`) —
+there is no Java AST. `visitToken` therefore canonicalizes the program text
+itself when it sees `KeYLexer.PROGRAM`:
+
+- minimal tokenization of the program text: schema variables (`#name`),
+  wildcards (`..`, `...`), dotted identifiers, operators (`:=`, `=`, `==`,
+  `!=`, `<`, `>`, `<=`, `>=`, `+`, `-`, `*`, `/`, `&&`, `||`, `!`), and
+  punctuation (`( ) { } ; ,`);
+- layout: one statement per line (split at `;` on brace depth 0), `{`
+  increases indent by `INDENT`, `}` on its own line at the outer indent;
+  spaces around binary operators and `:=`; no space before `; , )`;
+- result: `hardline`-joined `fancystring` lines inside the modality block,
+  so the Document engine keeps the block aligned with the taclet layout.
+
 ### 2. Switch the site to it (pages.kt)
+
+
 
 `FileVisitor.printDefinition` uses `pretty(ctx, index, currentContext,
 usageIndex)` instead of `PrettyPrinterStr`. The placeholder fallback for
