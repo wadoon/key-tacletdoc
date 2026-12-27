@@ -116,6 +116,7 @@ class DeclRenderingTest {
     private fun prettyDeclFile(name: String): String {
         val f = Path.of("src/test/resources/rules/$name")
         val index = Index()
+        VarcondDocModule(index, HashMap()).addToIndex()
         val lexer = JavaKeYLexer(CharStreams.fromString(""))
         (0..lexer.vocabulary.maxTokenType)
             .filter { lexer.vocabulary.getLiteralName(it) != null }
@@ -140,6 +141,30 @@ class DeclRenderingTest {
         val out = prettyDeclFile("decls.key")
         assertTrue(out.contains(Regex("""\n\s*\\generic T;""")), "generic modifier lost: [$out]")
         assertTrue(out.contains(Regex("""\n\s*Set<T>;""")), "parametric sort broken: [$out]")
+    }
+
+    @Test
+    fun `varcond names link to the varcond reference with a description title`() {
+        val f = Path.of("src/test/resources/rules/decls.key")
+        val index = Index()
+        VarcondDocModule(index, HashMap()).addToIndex()
+        val lexer = JavaKeYLexer(CharStreams.fromString(""))
+        (0..lexer.vocabulary.maxTokenType)
+            .filter { lexer.vocabulary.getLiteralName(it) != null }
+            .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
+        val ctx = ParsingFacade.getParseRuleContext(ParsingFacade.parseFile(f))
+        ctx.accept(Indexer("decls.html", index))
+        val out = pretty(ctx, index, index.first(), HashMap(), true)
+        assertTrue(
+            out.contains("varcond.html#VARCOND-_DIFFERENT"),
+            "varcond name not linked: [$out]",
+        )
+        assertTrue(
+            out.contains(Regex("href=\"varcond.html#VARCOND-_ISCONSTANT\"[^>]*title=\"[^\"]+\"")),
+            "varcond name not linked with description title: [$out]",
+        )
+        assertFalse(out.contains("#Token-ISCONSTANT"), "varcond name points to the generic token page")
+        assertFalse(out.contains("#Token-DIFFERENT"), "varcond name points to the generic token page")
     }
 
     @Test

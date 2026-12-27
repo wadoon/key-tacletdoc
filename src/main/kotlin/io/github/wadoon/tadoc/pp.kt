@@ -671,7 +671,21 @@ class PrettyPrinterDoc(
 
     override fun visitVarexplist(ctx: JavaKeYParser.VarexplistContext?): Document = super.visitVarexplist(ctx)
 
-    override fun visitVarexpId(ctx: JavaKeYParser.VarexpIdContext?): Document = super.visitVarexpId(ctx)
+    override fun visitVarexpId(ctx: JavaKeYParser.VarexpIdContext): Document {
+        val name = ctx.text
+        val sym = index.find { it.type == Symbol.Type.VARCOND && it.displayName == name }
+        val text = htmlEscape(name)
+        val html =
+            if (printReferences && sym != null) {
+                usageIndex.add(sym, currentContext)
+                val title = sym.title?.replace("\"", "&quot;")
+                val t = if (title.isNullOrBlank()) "" else " title=\"$title\""
+                "<a class=\"symbol VARCOND\" href=\"${sym.href}\"$t>$text</a>"
+            } else {
+                text
+            }
+        return emit(fancystring(html, name.length), ctx.start.type, name.length)
+    }
 
     override fun visitVarexp_argument(ctx: JavaKeYParser.Varexp_argumentContext?): Document = super.visitVarexp_argument(ctx)
 

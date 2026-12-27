@@ -582,11 +582,11 @@ class FileVisitor(
                 val link = keySourceLink(source.sourceName, ctx.start.line)
                 +"defined in: "
                 if (link != null) {
-                    a(href = link) { +"${File(source.sourceName).name}" }
+                    a(href = link) { +"${File(source.sourceName).name} Line: ${ctx.start.line}" }
                 } else {
-                    +"${File(source.sourceName).name}"
+                    +"${File(source.sourceName).name} Line: ${ctx.start.line}"
                 }
-                +" Line: ${ctx.start.line} Offset :${ctx.start.charPositionInLine}"
+                +" Offset :${ctx.start.charPositionInLine}"
             }
             /*div {
                 val file = ctx.start.tokenSource.sourceName

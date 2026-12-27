@@ -113,6 +113,8 @@ open class Symbol(
     val target: String = displayName,
     val type: Type,
     val ctx: Any? = null,
+    /** Short description (e.g. first sentence) shown as link tooltip. */
+    val title: String? = null,
 ) {
     open val anchor
         get() = "$type-$target"
@@ -227,7 +229,11 @@ open class Symbol(
             ctx: JavaKeYParser.Datatype_declContext,
         ) = Symbol(name, self, name, Type.DATATYPE, ctx)
 
-        fun varcond(name: String, target: String) = Symbol(name, "varcond.html", target, Type.VARCOND)
+        fun varcond(
+            name: String,
+            target: String,
+            title: String? = null,
+        ) = Symbol(name, "varcond.html", target, Type.VARCOND, title = title)
         fun scriptCommand(name: String, category: String?) = Symbol(name, "scripts.html", name, Type.SCRIPT_COMMAND)
     }
 

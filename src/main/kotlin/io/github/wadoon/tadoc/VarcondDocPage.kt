@@ -29,8 +29,18 @@ data class VarcondMeta(
     val name: String, val overloadedArgs: List<Arguments>,
     val documentation: String
 ) {
+    /** First sentence of [documentation], stripped of markup; used as link tooltip. */
+    val title: String =
+        documentation
+            .replace(Regex("<[^>]+>"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .let { text ->
+                Regex("[.!?](\\s|\$)").find(text)?.let { text.substring(0, it.range.first + 1) } ?: text.take(120)
+            }
+
     val safeTarget: String = name.replace('\\', '_').trim().uppercase()
-    fun indexSymbol() = Symbol.varcond(name, safeTarget)
+    fun indexSymbol() = Symbol.varcond(name, safeTarget, title)
 }
 
 fun normalizeCmdName(it: String) = if (it.startsWith("\\")) it.replace("\\\\", "\\") else "\\" + it
