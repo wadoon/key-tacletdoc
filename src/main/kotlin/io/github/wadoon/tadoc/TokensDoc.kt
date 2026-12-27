@@ -97,7 +97,25 @@ class TokenDocModule(
     val describedLiterals: Set<String> = categories.flatMapTo(HashSet()) { c -> c.entries.map { it.literal } }
 
     fun addToIndex() {
-        // wired in Task 3
+        val titles =
+            categories
+                .flatMap { c -> c.entries }
+                .filter { it.symbolic != null }
+                .associateBy({ it.symbolic!! }, { it.body })
+        val byType = index.filterIsInstance<TokenSymbol>().associateBy { it.tokenType }
+        index.removeAll { it is TokenSymbol }
+        for ((_, sym) in byType) {
+            val body = titles[sym.display]
+            val title =
+                body
+                    ?.replace(Regex("<[^>]+>"), " ")
+                    ?.replace(Regex("\\s+"), " ")
+                    ?.trim()
+                    ?.let { text ->
+                        Regex("[.!?](\\s|\$)").find(text)?.let { text.substring(0, it.range.first + 1) } ?: text.take(120)
+                    }
+            index += TokenSymbol(sym.display, sym.tokenType, title)
+        }
     }
 
     fun page(target: File): TokensPage = TokensPage(target, index, categories)

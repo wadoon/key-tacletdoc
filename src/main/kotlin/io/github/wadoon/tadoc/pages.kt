@@ -101,6 +101,7 @@ abstract class DefaultPage(
                     ul("nav-list") {
                         li("nav-item") {
                             a(classes = "pure-button", href = "index.html") { +"Startpage" }
+                            a(classes = "pure-button", href = "tokens.html") { +"Token Reference" }
                             a(classes = "pure-button", href = "usage.html") { +"Usage Index" }
                             a(classes = "pure-button", href = "https://key-project.org/docs/") { +"KeY Docs" }
                         }

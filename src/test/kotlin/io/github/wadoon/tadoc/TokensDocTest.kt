@@ -1,5 +1,11 @@
 package io.github.wadoon.tadoc
 
+import de.uka.ilkd.key.nparser.JavaKeYLexer
+import io.github.wadoon.tadoc.Symbol
+import io.github.wadoon.tadoc.Index
+import io.github.wadoon.tadoc.TokenSymbol
+import io.github.wadoon.tadoc.TokenDocModule
+import org.antlr.v4.runtime.CharStreams
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -55,6 +61,25 @@ class TokensDocTest {
     fun `operator literals resolve the same way`() {
         val leq = parse()[1].entries.first { it.literal == "<=" }
         assertNull(leq.symbolic)
+    }
+}
+
+class TokenIndexTest {
+    @Test
+    fun `described tokens get a title, placeholders do not`() {
+        val index = Index()
+        val lexer = JavaKeYLexer(CharStreams.fromString(""))
+        (0..lexer.vocabulary.maxTokenType)
+            .filter { lexer.vocabulary.getLiteralName(it) != null }
+            .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
+        val module = TokenDocModule(index, HashMap())
+        module.addToIndex()
+        val find = index.filterIsInstance<TokenSymbol>().first { it.display == "FIND" }
+        assertEquals("tokens.html", find.url)
+        assertTrue(find.href.endsWith("Token-FIND"))
+        assertTrue(find.title?.startsWith("The pattern") == true, "title: ${find.title}")
+        val leq = index.filterIsInstance<TokenSymbol>().firstOrNull { it.display == "LESSEQUAL" }
+        assertTrue(leq == null || leq.title == null)
     }
 }
 

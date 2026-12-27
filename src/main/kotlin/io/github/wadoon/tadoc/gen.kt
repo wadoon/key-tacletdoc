@@ -244,8 +244,9 @@ open class Symbol(
 data class TokenSymbol(
     val display: String,
     val tokenType: Int,
-) : Symbol(display, "https://keyproject.github.io/key-docs/user/language/key-grammar/", display, Type.TOKEN) {
-    // The key-docs grammar page anchors its keyword reference as Token-<NAME>.
+    val title: String? = null,
+) : Symbol(display, "tokens.html", display, Type.TOKEN) {
+    // The token reference page anchors each token as Token-<NAME>.
     override val anchor: String
         get() = "Token-$display"
 

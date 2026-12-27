@@ -119,6 +119,7 @@ class GenDoc : CliktCommand() {
         }
 
     private val varcondDoc = VarcondDocModule(symbols,usageIndex)
+    private val tokenDoc = TokenDocModule(symbols, usageIndex)
     private val scriptDoc = ScriptDocModule(symbols, usageIndex)
 
 
@@ -128,6 +129,7 @@ class GenDoc : CliktCommand() {
 
         scriptDoc.addToIndex()
         varcondDoc.addToIndex()
+        tokenDoc.addToIndex()
 
         tacletFiles
             .map(::index)
@@ -136,6 +138,7 @@ class GenDoc : CliktCommand() {
 
         scriptDoc.page(File(outputFolder, "scripts.html")).manifest()
         varcondDoc.page(File(outputFolder, "varcond.html")).manifest()
+        tokenDoc.page(File(outputFolder, "tokens.html")).manifest()
         generateIndex()
         writeSearchIndex(outputFolder, symbols)
     }

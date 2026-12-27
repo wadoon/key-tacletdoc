@@ -168,6 +168,21 @@ class DeclRenderingTest {
     }
 
     @Test
+    fun `grammar token links point to the integrated token reference`() {
+        val f = Path.of("src/test/resources/rules/decls.key")
+        val index = Index()
+        val lexer = JavaKeYLexer(CharStreams.fromString(""))
+        (0..lexer.vocabulary.maxTokenType)
+            .filter { lexer.vocabulary.getLiteralName(it) != null }
+            .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
+        val ctx = ParsingFacade.getParseRuleContext(ParsingFacade.parseFile(f))
+        ctx.accept(Indexer("decls.html", index))
+        val out = pretty(ctx, index, index.first(), HashMap(), true)
+        assertTrue(out.contains("tokens.html#Token-"), "token links not internal: [$out]")
+        assertFalse(out.contains("key-docs/user/language/key-grammar"), "external token link remains")
+    }
+
+    @Test
     fun `generic function parameters render as angle brackets`() {
         val out = prettyDeclFile("decls.key")
         assertTrue(out.contains(Regex("""\n\s*T ident<T>\(T\);""")), "generic func decl broken: [$out]")

@@ -92,6 +92,15 @@ class GenerationTest {
     }
 
     @Test
+    fun `token reference page is generated and linked`() {
+        val dir = generate()
+        val tokens = File(dir, "tokens.html").readText()
+        assertTrue(tokens.contains("id=\"Token-FIND\""))
+        val html = File(dir, "map.html").readText()
+        assertTrue(html.contains("tokens.html"), "nav missing token reference link")
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))
