@@ -84,6 +84,7 @@ tasks.register<JavaExec>("generate") {
     mainClass = application.mainClass
     classpath= sourceSets["main"].runtimeClasspath
     args("--output", "out", "--use-default-classpath")
+    (project.findProperty("keyDocs") as String?)?.let { args("--key-docs", it) }
 }
 
 
