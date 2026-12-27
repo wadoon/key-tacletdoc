@@ -264,6 +264,27 @@ class UsageIndexFile(
 /** Maps a rule file that is shipped inside the key.core resources to its
  * location on the main branch of the KeY GitHub repository; returns `null`
  * for sources that do not live in the KeY resources tree. */
+/** Removes the common leading indentation of all continuation lines, so that
+ * doc comments written with deep indentation do not turn into markdown code
+ * blocks. Blank lines and the first line are left untouched. */
+fun dedentDoc(text: String): String {
+    val lines = text.lines()
+    val indent =
+        lines
+            .drop(1)
+            .filter { it.isNotBlank() }
+            .minOfOrNull { it.length - it.trimStart(' ').length } ?: 0
+    if (indent == 0) return text
+    return lines
+        .mapIndexed { i, line ->
+            when {
+                i == 0 -> line
+                line.isBlank() -> ""
+                else -> line.drop(indent)
+            }
+        }.joinToString("\n")
+}
+
 fun keySourceLink(
     sourceName: String,
     line: Int,
@@ -637,6 +658,7 @@ object Markdown {
                     .trim('/', '!', '*')
                     .replace(regex, "")
                     .replaceAll(replacements)
+                    .let(::dedentDoc)
             unsafe { +renderer.render(parser.parse(text)) }
         }
     }
