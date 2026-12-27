@@ -48,6 +48,10 @@ class Indexer(
     }
 
     override fun visitOne_sort_decl(ctx: JavaKeYParser.One_sort_declContext) {
+        ctx.parametric_sort_decl()?.let { p ->
+            index += Symbol.sort(self, p.simple_ident_dots().text, p)
+            return
+        }
         for (name in ctx.sortIds.simple_ident_dots_with_docs()) {
             index += Symbol.sort(self, name.text, name)
         }

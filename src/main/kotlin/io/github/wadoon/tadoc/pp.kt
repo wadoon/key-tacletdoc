@@ -87,21 +87,37 @@ class PrettyPrinterDoc(
                     printSpan(t.text, "schema-variable", t.text.length)
                 else -> {
                     val s = tokenSymbols.find { it.tokenType == t.type }
+                    val text = htmlEscape(t.text)
                     val html =
                         if (s != null && printReferences) {
-                            "<a class=\"token\" href=\"${s.href}\">${t.text}</a>"
+                            "<a class=\"token\" href=\"${s.href}\">$text</a>"
                         } else {
-                            t.text
+                            text
                         }
                     printSpan(html, vocabulary.getDisplayName(t.type), t.text.length)
                 }
             }
+        return emit(doc, t.type, t.text.length)
+    }
+
+    /** Token-like emission: inserts the spacing required between the previous
+     * token and [type], and records [type] as the new previous token. */
+    private fun emit(
+        doc: Document,
+        type: Int,
+        visibleLength: Int,
+    ): Document {
         val needsSpace =
-            !lineStart && prevType != -1 && spacingBefore(t.type) && spacingAfter(prevType)
+            !lineStart && prevType != -1 && spacingBefore(type) && spacingAfter(prevType)
         lineStart = false
-        prevType = t.type
+        prevType = type
         return if (needsSpace) space + doc else doc
     }
+
+    private fun literalToken(
+        text: String,
+        type: Int,
+    ): Document = emit(fancystring(htmlEscape(text), text.length), type, text.length)
 
     /** Modality atoms arrive as ONE token carrying keyword, operator set, raw
      * Java program text (with source newlines) and the closing keyword. */
@@ -223,12 +239,14 @@ class PrettyPrinterDoc(
             JavaKeYLexer.LPAREN, JavaKeYLexer.LBRACE, JavaKeYLexer.LBRACKET,
             JavaKeYLexer.COMMA, JavaKeYLexer.SEMI, JavaKeYLexer.DOT,
             JavaKeYLexer.DOUBLECOLON, JavaKeYLexer.COLON,
+            JavaKeYLexer.OPENTYPEPARAMS, JavaKeYLexer.CLOSETYPEPARAMS,
         )
 
     private fun spacingAfter(type: Int): Boolean =
         type !in setOf(
             JavaKeYLexer.LPAREN, JavaKeYLexer.LBRACE, JavaKeYLexer.LBRACKET,
             JavaKeYLexer.DOT, JavaKeYLexer.DOUBLECOLON,
+            JavaKeYLexer.OPENTYPEPARAMS, JavaKeYLexer.CLOSETYPEPARAMS,
         )
 
     private fun printSpan(
@@ -274,27 +292,43 @@ class PrettyPrinterDoc(
 
     override fun visitChoice(ctx: JavaKeYParser.ChoiceContext?): Document = super.visitChoice(ctx)
 
-    override fun visitSort_decls(ctx: JavaKeYParser.Sort_declsContext?): Document = super.visitSort_decls(ctx)
+    override fun visitSort_decls(ctx: JavaKeYParser.Sort_declsContext): Document =
+        docOf(ctx.SORTS()) +
+            bblock {
+                ctx.one_sort_decl().map { docOf(it) }.join(hardline)
+            }
 
     override fun visitOne_sort_decl(ctx: JavaKeYParser.One_sort_declContext): Document {
         var doc: Document = empty
 
         if (null != ctx.GENERIC()) {
-            doc = doc + precede(ctx.GENERIC().text, break1)
+            doc = doc + literalToken(ctx.GENERIC().text, JavaKeYLexer.GENERIC)
         }
 
         if (null != ctx.PROXY()) {
-            doc = doc + precede(ctx.PROXY().text, break1)
+            doc = doc + literalToken(ctx.PROXY().text, JavaKeYLexer.PROXY)
         }
 
         if (null != ctx.ABSTRACT()) {
-            doc = doc + precede(ctx.ABSTRACT().text, break1)
+            doc = doc + literalToken(ctx.ABSTRACT().text, JavaKeYLexer.ABSTRACT)
         }
 
-        doc +=
-            ctx.sortIds
+        if (ctx.parametric_sort_decl() != null) {
+            val p = ctx.parametric_sort_decl()!!
+            doc += ref(p.simple_ident_dots().text, SORT) +
+                literalToken("<", JavaKeYLexer.OPENTYPEPARAMS) +
+                (
+                    p.formal_sort_param_decls().formal_sort_param_decl()
+                        .map { string(it.text) as Document }
+                        .reduceOrNull { a, b -> a + comma + b } ?: empty
+                ) +
+                literalToken(">", JavaKeYLexer.CLOSETYPEPARAMS)
+        } else {
+            doc += ctx.sortIds
                 .simple_ident_dots_with_docs()
-                .flowMap(comma + space) { string(Entities.it.text) }
+                .map { ref(it.simple_ident_dots().text, SORT) }
+                .reduce { a, b -> a + comma + b }
+        }
 
         if (null != ctx.ONEOF()) {
             doc = doc + space + ctx.ONEOF().text + space +
@@ -307,7 +341,7 @@ class PrettyPrinterDoc(
         }
         if (null != ctx.EXTENDS()) {
             doc = doc + space + ctx.EXTENDS().text + space +
-                ctx.sortExt.sortId().separateMap(comma + space) { it.accept(this) }
+                ctx.sortExt.sortId().separateMap(comma) { it.accept(this) }
         }
         return doc + semi
     }
@@ -316,15 +350,16 @@ class PrettyPrinterDoc(
         text: String,
         vararg types: Symbol.Type,
     ): Document {
-        if (!printReferences) return string(text)
-        val s = index.find { b -> b.type in types && b.displayName == text }
-        return if (s != null) {
-            usageIndex.add(s, currentContext)
-            fancystring("<a href=\"${s.href}\" class=\"symbol ${s.type.name}\">$text</a>", text.length)
-        } else {
-            Tadoc.errordpln("Could not found symbol for $text : ${types.toList()}")
-            string(text)
-        }
+        val s = if (printReferences) index.find { b -> b.type in types && b.displayName == text } else null
+        val html =
+            if (s != null) {
+                usageIndex.add(s, currentContext)
+                "<a href=\"${s.href}\" class=\"symbol ${s.type.name}\">$text</a>"
+            } else {
+                if (printReferences) Tadoc.errordpln("Could not found symbol for $text : ${types.toList()}")
+                text
+            }
+        return emit(fancystring(html, text.length), JavaKeYLexer.IDENT, text.length)
     }
 
     override fun visitFile(ctx: JavaKeYParser.FileContext): Document =
@@ -363,7 +398,8 @@ class PrettyPrinterDoc(
 
     override fun visitOne_schema_var_decl(ctx: JavaKeYParser.One_schema_var_declContext): Document = joinChildren(ctx)
 
-    private fun joinChildren(ctx: ParserRuleContext): Document = ctx.children.map { it.accept(this) }.join(space)
+    private fun joinChildren(ctx: ParserRuleContext): Document =
+        ctx.children.map { it.accept(this) }.reduceOrNull { a, b -> a + b } ?: empty
 
     override fun visitSchema_modifiers(ctx: JavaKeYParser.Schema_modifiersContext?): Document = super.visitSchema_modifiers(ctx)
 
@@ -375,7 +411,7 @@ class PrettyPrinterDoc(
     fun bblock(doc: () -> Document): Document {
         lineStart = true
         val d = doc()
-        val r = braces(indent(hardline + d) + hardline)
+        val r = space + braces(indent(hardline + d) + hardline)
         lineStart = true
         prevType = JavaKeYLexer.RBRACE
         return r
@@ -431,13 +467,35 @@ class PrettyPrinterDoc(
 
     override fun visitArg_sorts(ctx: JavaKeYParser.Arg_sortsContext?): Document = super.visitArg_sorts(ctx)
 
+    override fun visitFormal_sort_param_decls(ctx: JavaKeYParser.Formal_sort_param_declsContext): Document =
+        literalToken("<", JavaKeYLexer.OPENTYPEPARAMS) +
+            (
+                ctx.formal_sort_param_decl()
+                    .map { string(it.simple_ident().text) as Document }
+                    .reduceOrNull { a, b -> a + comma + b } ?: empty
+            ) +
+            literalToken(">", JavaKeYLexer.CLOSETYPEPARAMS)
+
+    override fun visitIfThenElseTerm(ctx: JavaKeYParser.IfThenElseTermContext): Document =
+        accept(ctx.IF()) +
+            parensC { group(accept(ctx.term(0))) } +
+            hardN() + nest(INDENT, docOf(ctx.THEN())) +
+            parensC { group(accept(ctx.term(1))) } +
+            hardN() + nest(INDENT, docOf(ctx.ELSE())) +
+            parensC { group(accept(ctx.term(2))) }
+
+    override fun visitFormal_sort_args(ctx: JavaKeYParser.Formal_sort_argsContext): Document =
+        literalToken("<", JavaKeYLexer.OPENTYPEPARAMS) +
+            (ctx.sortId().map { accept(it) }.reduceOrNull { a, b -> a + comma + b } ?: empty) +
+            literalToken(">", JavaKeYLexer.CLOSETYPEPARAMS)
+
     override fun visitWhere_to_bind(ctx: JavaKeYParser.Where_to_bindContext?): Document = super.visitWhere_to_bind(ctx)
 
     override fun visitRuleset_decls(ctx: JavaKeYParser.Ruleset_declsContext): Document =
         docOf(ctx.HEURISTICSDECL()) +
             bblock(
                 {
-                ctx.simple_ident_with_doc().map { docOf(it) }.join(string(",") + space)
+                ctx.simple_ident_with_doc().map { docOf(it) }.join(string(","))
             },
             )
 
@@ -526,13 +584,13 @@ class PrettyPrinterDoc(
         }
 
     override fun visitTaclet(ctx: JavaKeYParser.TacletContext): Document =
-        docOf(ctx.LEMMA(), trailing = space) + docOf(ctx.name) + docOf(ctx.choices_) + space +
+        docOf(ctx.LEMMA(), trailing = space) + docOf(ctx.name) + docOf(ctx.choices_) +
             bblock {
                 docOf(ctx.form) + (
                     if (ctx.SCHEMAVAR().isNotEmpty()) {
                         concat(
                             (0 until ctx.SCHEMAVAR().size).map { i ->
-                                docOf(ctx.SCHEMAVAR(i)) + space + docOf(ctx.one_schema_var_decl(i)) + semi + hardN()
+                                docOf(ctx.SCHEMAVAR(i)) + docOf(ctx.one_schema_var_decl(i)) + semi + hardN()
                             },
                         )
                     } else {
@@ -668,7 +726,7 @@ class PrettyPrinterDoc(
     override fun visitRulesets(ctx: JavaKeYParser.RulesetsContext) =
         docOf(ctx.HEURISTICS()) +
             parensC {
-                ctx.ruleset().separateMap(comma + space) { accept(it) }
+                ctx.ruleset().separateMap(comma) { accept(it) }
             }
 
     override fun visitRuleset(ctx: JavaKeYParser.RulesetContext) = ref(ctx.text, Symbol.Type.RULESET)

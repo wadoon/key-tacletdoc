@@ -35,6 +35,7 @@ import io.github.wadoon.tadoc.scripts.ScriptDocModule
 import org.antlr.v4.runtime.CharStreams
 import java.io.File
 import java.nio.file.FileSystems
+import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.io.path.*
@@ -208,7 +209,7 @@ private fun collectAll(inputFiles: Iterable<File>): List<Path> =
         }
     }
 
-private fun collectAll(
+internal fun collectAll(
     path: Path,
     packagePath: String,
 ): Iterable<Path> {
@@ -216,7 +217,10 @@ private fun collectAll(
         val fs = FileSystems.newFileSystem(path)
         val folder = fs.getPath(packagePath)
         if (folder.exists() && folder.isDirectory()) {
-            return folder.listDirectoryEntries("*.key")
+            return Files
+                .walk(folder)
+                .filter { it.fileName.toString().endsWith(".key") }
+                .toList()
         } else {
             fs.close()
         }

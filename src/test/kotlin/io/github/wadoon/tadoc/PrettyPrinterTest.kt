@@ -111,3 +111,61 @@ class PrettyPrinterDumpFile {
         )
     }
 }
+
+class DeclRenderingTest {
+    private fun prettyDeclFile(name: String): String {
+        val f = Path.of("src/test/resources/rules/$name")
+        val index = Index()
+        val lexer = JavaKeYLexer(CharStreams.fromString(""))
+        (0..lexer.vocabulary.maxTokenType)
+            .filter { lexer.vocabulary.getLiteralName(it) != null }
+            .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
+        val ctx = ParsingFacade.getParseRuleContext(ParsingFacade.parseFile(f))
+        ctx.accept(Indexer("decls.html", index))
+        val current = index.firstOrNull { it.type == Symbol.Type.SORT } ?: index.first()
+        return pretty(ctx, index, current, HashMap(), true)
+            .replace(Regex("<[^>]+>"), "")
+            .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+    }
+
+    @Test
+    fun `sort decl renders the sort name`() {
+        val out = prettyDeclFile("decls.key")
+        assertTrue(out.contains(Regex("""\n\s*Map;""")), "sort decl broken: [$out]")
+        assertFalse(out.contains("&it;"), "Entities.it leak")
+    }
+
+    @Test
+    fun `parametric sort decl renders type parameters`() {
+        val out = prettyDeclFile("decls.key")
+        assertTrue(out.contains(Regex("""\n\s*\\generic T;""")), "generic modifier lost: [$out]")
+        assertTrue(out.contains(Regex("""\n\s*Set<T>;""")), "parametric sort broken: [$out]")
+    }
+
+    @Test
+    fun `generic function parameters render as angle brackets`() {
+        val out = prettyDeclFile("decls.key")
+        assertTrue(out.contains(Regex("""\n\s*T ident<T>\(T\);""")), "generic func decl broken: [$out]")
+    }
+
+    @Test
+    fun `func decl has spaces between type, name and args`() {
+        val out = prettyDeclFile("decls.key")
+        assertTrue(out.contains("any mapGet(Map, any);"), "func decl broken: [$out]")
+    }
+
+    @Test
+    fun `generic sort args render as angle brackets without spaces`() {
+        val out = prettyDeclFile("decls.key")
+        assertTrue(out.contains("instance<Map>(x)"), "formal sort args broken: [$out]")
+        assertTrue(out.contains("cast<Map>(x)"), "formal sort args broken: [$out]")
+        assertFalse(out.contains("<[Map]"), "raw <[ ]> leaked")
+    }
+
+    @Test
+    fun `if-then-else clauses are on separate indented lines`() {
+        val out = prettyDeclFile("decls.key")
+        assertTrue(out.contains(Regex("""\n\s+\\then\(""")), "then not on own line: [$out]")
+        assertTrue(out.contains(Regex("""\n\s+\\else\(""")), "else not on own line: [$out]")
+    }
+}
