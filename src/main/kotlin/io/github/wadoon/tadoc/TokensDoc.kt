@@ -140,20 +140,15 @@ class TokenDocModule(
             parseTokensDoc(it.readBytes().decodeToString(), literalToSymbolic())
         }
 
-    val describedLiterals: Set<String> = categories.flatMapTo(HashSet()) { c -> c.entries.map { it.literal } }
-
     fun addToIndex() {
         val titles =
             categories
                 .flatMap { c -> c.entries }
                 .filter { it.symbolic != null }
                 .associateBy({ it.symbolic!! }, { it.body })
-        val byType = index.filterIsInstance<TokenSymbol>().associateBy { it.tokenType }
         index.removeAll { it is TokenSymbol }
-        for ((_, sym) in byType) {
-            val body = titles[sym.displayName]
-            val title = firstSentence(body)
-            index += TokenSymbol(sym.displayName, sym.tokenType, title)
+        for (ref in referencedTokenSymbols()) {
+            index += TokenSymbol(ref.symbolic, ref.type, firstSentence(titles[ref.symbolic]))
         }
     }
 
@@ -174,15 +169,22 @@ val excludedTokens: Set<String> =
             "MODALITYG_END", "MODALITYB_END", "MODALITYBB_END") +
         setOf("ERROR_UKNOWN_ESCAPE", "ERROR_CHAR")
 
-/** All literal tokens of the KeY lexer that the token reference documents. */
-fun referencedTokenSymbols(): List<Pair<String, String>> {
+/** A token of the KeY lexer that the token reference documents. */
+data class RefToken(
+    val literal: String,
+    val symbolic: String,
+    val type: Int,
+)
+
+/** All tokens of the KeY lexer that the token reference documents. */
+fun referencedTokenSymbols(): List<RefToken> {
     val lexer = JavaKeYLexer(CharStreams.fromString(""))
-    val result = mutableListOf<Pair<String, String>>()
+    val result = mutableListOf<RefToken>()
     for (t in 0..lexer.vocabulary.maxTokenType) {
         val symbolic = lexer.vocabulary.getSymbolicName(t) ?: continue
         if (symbolic in excludedTokens) continue
         val literal = lexer.vocabulary.getLiteralName(t)?.trim('\'') ?: symbolic
-        result += literal to symbolic
+        result += RefToken(literal, symbolic, t)
     }
     return result
 }
@@ -210,7 +212,11 @@ class TokensPage(
                     for (entry in category.entries) {
                         val symbolic = entry.symbolic
                         if (symbolic == null) {
-                            Tadoc.errordpln("Token reference: no lexer literal for '${entry.literal}'")
+                            if ("\\" in entry.literal) {
+                                // prose headings ("Literals") and spellings without a
+                                // lexer token ("#") are fine; a mistyped \keyword is not
+                                Tadoc.errordpln("Token reference: no lexer literal for '${entry.literal}'")
+                            }
                             div.section {
                                 h3 { +entry.literal }
                                 div("markdown") { unsafe { +renderMarkdown(entry.body) } }
@@ -228,11 +234,13 @@ class TokensPage(
 
             // placeholders for every literal token without a hand-written entry
             val described = categories.flatMap { it.entries.map { e -> e.symbolic } }.toSet()
-            val placeholders = referencedTokenSymbols().filter { (_, sym) -> sym !in described }
+            val placeholders = referencedTokenSymbols().filter { it.symbolic !in described }
             if (placeholders.isNotEmpty()) {
                 div.section {
                     h2 { +"Other tokens" }
-                    for ((lit, sym) in placeholders.sortedBy { it.second }) {
+                    for (ref in placeholders.sortedBy { it.symbolic }) {
+                        val lit = ref.literal
+                        val sym = ref.symbolic
                         div.section {
                             id = "Token-$sym"
                             h3 { +lit }

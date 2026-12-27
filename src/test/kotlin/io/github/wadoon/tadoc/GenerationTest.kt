@@ -113,6 +113,27 @@ class GenerationTest {
     }
 
     @Test
+    fun `token links resolve to anchors on the token page`() {
+        val dir = generate()
+        val tokens = File(dir, "tokens.html").readText()
+        val ids =
+            Regex("id=\"(Token-[^\"]+)\"").findAll(tokens).map { it.groupValues[1] }.toSet()
+        for (page in dir.listFiles { f -> f.name.endsWith(".html") }!!) {
+            for (m in Regex("href=\"tokens.html#(Token-[A-Za-z0-9_]+)\"").findAll(page.readText())) {
+                assertTrue(m.groupValues[1] in ids, "${page.name} links dangling anchor ${m.groupValues[1]}")
+            }
+        }
+    }
+
+    @Test
+    fun `search index contains token entries`() {
+        val dir = generate()
+        val search = File(dir, "search.json").readText()
+        assertTrue(search.contains("\"page\":\"tokens.html\""))
+        assertTrue(search.contains("\"anchor\":\"Token-FORALL\""), "alias-only token not indexed")
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))

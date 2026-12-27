@@ -66,6 +66,35 @@ class TokensDocTest {
 
 class TokenIndexTest {
     @Test
+    fun `excluded lexer internals are not indexed`() {
+        val index = Index()
+        val lexer = JavaKeYLexer(CharStreams.fromString(""))
+        (0..lexer.vocabulary.maxTokenType)
+            .filter { lexer.vocabulary.getLiteralName(it) != null }
+            .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
+        TokenDocModule(index, HashMap()).addToIndex()
+        val names = index.filterIsInstance<TokenSymbol>().map { it.displayName }
+        assertFalse(names.contains("MODALITYD"), "lexer-state internal indexed")
+        assertFalse(names.contains("DOC_COMMENT"), "comment token indexed")
+    }
+
+    @Test
+    fun `alias-only tokens get indexed symbols`() {
+        val index = Index()
+        val lexer = JavaKeYLexer(CharStreams.fromString(""))
+        (0..lexer.vocabulary.maxTokenType)
+            .filter { lexer.vocabulary.getLiteralName(it) != null }
+            .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
+        TokenDocModule(index, HashMap()).addToIndex()
+        val names = index.filterIsInstance<TokenSymbol>().map { it.displayName }.toSet()
+        for (sym in listOf("FORALL", "OR", "AND", "NOT", "IMP", "EQV", "SEQARROW", "LESSEQUAL", "PARALLEL")) {
+            assertTrue(sym in names, "$sym not indexed")
+        }
+        val forall = index.filterIsInstance<TokenSymbol>().first { it.displayName == "FORALL" }
+        assertTrue(forall.title?.startsWith("Universal quantification") == true, "title: ${forall.title}")
+    }
+
+    @Test
     fun `described tokens get a title, placeholders do not`() {
         val index = Index()
         val lexer = JavaKeYLexer(CharStreams.fromString(""))
@@ -79,7 +108,7 @@ class TokenIndexTest {
         assertTrue(find.href.endsWith("Token-FIND"))
         assertTrue(find.title?.startsWith("The pattern") == true, "title: ${find.title}")
         val leq = index.filterIsInstance<TokenSymbol>().firstOrNull { it.displayName == "LESSEQUAL" }
-        assertTrue(leq == null || leq.title == null)
+        assertTrue(leq?.title != null, "LESSEQUAL should be described, title: ${leq?.title}")
     }
 }
 
@@ -147,5 +176,18 @@ class TokensPageTest {
         val html = renderedPage()
         assertFalse(html.contains("id=\"Token-WS\""))
         assertFalse(html.contains("id=\"Token-SL_COMMENT\""))
+    }
+
+    @Test
+    fun `unknown spellings are still rendered`() {
+        val html = renderedPage()
+        assertTrue(html.contains("nosuchtoken"), "unknown entry dropped")
+    }
+
+    @Test
+    fun `token anchors are unique`() {
+        val html = renderedPage(realDoc)
+        val ids = Regex("id=\"Token-[^\"]+\"").findAll(html).map { it.value }.toList()
+        assertEquals(ids.size, ids.toSet().size, "duplicate token anchors")
     }
 }

@@ -619,7 +619,7 @@ elementaries or stores.
 **Semantics:** Simplifies updates whose expressions contain if-then-else
 statements.
 
-### \modifiability
+### \modifiable
 
 **Syntax:** `\modifiable(<locset>, …)`
 
@@ -808,13 +808,6 @@ are resolved by the later assignment winning.
 
 **Semantics:** Attaches or declares a term label: metadata attached to terms
 that taclets and variable conditions can inspect.
-
-### \modifiable
-
-**Syntax:** `\modifiable(<locset>)` (in modifiable clause declarations)
-
-**Semantics:** Declares the set of locations that a construct may modify;
-used by the modifiable-clause machinery.
 
 ### \variables
 
