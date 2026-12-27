@@ -76,6 +76,7 @@ class PrettyPrinterDoc(
 
     private fun visitToken(t: Token): Document {
         if (t.type == JavaKeYLexer.DOC_COMMENT) return empty
+        if (t.type == JavaKeYLexer.MODALITY) return visitModalityToken(t)
         val doc =
             when {
                 t.type == JavaKeYLexer.LPAREN || t.type == JavaKeYLexer.LBRACE || t.type == JavaKeYLexer.LBRACKET ->
@@ -100,6 +101,105 @@ class PrettyPrinterDoc(
         lineStart = false
         prevType = t.type
         return if (needsSpace) space + doc else doc
+    }
+
+    /** Modality atoms arrive as ONE token carrying keyword, operator set, raw
+     * Java program text (with source newlines) and the closing keyword. */
+    private val modalitySuffixes = listOf("\\endmodality", "\\>", "\\]", "\\</", "\\<")
+
+    private fun htmlEscape(s: String): String =
+        s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    private fun visitModalityToken(t: Token): Document {
+        val text = t.text
+        val suffix = modalitySuffixes.firstOrNull { text.endsWith(it) } ?: ""
+        val body = text.removeSuffix(suffix)
+        val close = body.lastIndexOf('}')
+        var open = -1
+        if (close >= 0) {
+            var depth = 0
+            var i = close
+            while (i >= 0) {
+                when (body[i]) {
+                    '}' -> depth++
+                    '{' -> {
+                        depth--
+                        if (depth == 0) {
+                            open = i
+                            break
+                        }
+                    }
+                }
+                i--
+            }
+        }
+        if (open < 0) {
+            val plain = text
+            return fancystring(htmlEscape(plain), plain.length)
+        }
+        val prefix = body.substring(0, open)
+        val prog = body.substring(open + 1, close)
+        val lines = prettyProgram(prog)
+        val inline = lines.size == 1 && lines[0].length + prefix.length + suffix.length <= 70
+        val visible =
+            prefix.length + 1 + lines.sumOf { it.length + 2 } + 1 + suffix.length
+        val html =
+            htmlEscape(prefix) + "{" +
+                lines.joinToString("\\n") { htmlEscape(it) } +
+                "}" + htmlEscape(suffix)
+        return if (inline) {
+            fancystring(html.replace("\\n", " "), visible - lines.size + 1)
+        } else {
+            fancystring(html, visible)
+        }
+    }
+
+    /** Canonicalizes Java program text: statement per line, brace-depth indent,
+     * operator spacing, schema-variable spans. */
+    private fun prettyProgram(src: String): List<String> {
+        val tokens =
+            Regex("#[A-Za-z0-9_]+|::|:=|==|!=|<=|>=|&&|\\|\\||->|\\.\\.\\.|[A-Za-z_][A-Za-z0-9_.$@]*|\\S")
+                .findAll(src)
+                .map { it.value }
+                .toList()
+        val noSpaceBefore = setOf(";", ",", ")", "]", ".", "::", "@")
+        val noSpaceAfter = setOf("(", "[", ".", "::", "@", "!")
+        val out = mutableListOf<String>()
+        val cur = StringBuilder()
+        var depth = 0
+        var prev: String? = null
+        fun flush() {
+            if (cur.isNotBlank()) out.add(cur.toString().trimEnd())
+            cur.clear()
+        }
+        for (tok in tokens) {
+            if (tok == "}") {
+                flush()
+                depth = (depth - 1).coerceAtLeast(0)
+                cur.append("}".padStart(depth * INDENT + 1))
+                prev = tok
+                continue
+            }
+            if (tok == "{") {
+                cur.append(" {")
+                flush()
+                depth++
+                prev = tok
+                continue
+            }
+            if (tok == ";") {
+                cur.append(";")
+                flush()
+                prev = tok
+                continue
+            }
+            val space = prev != null && tok !in noSpaceBefore && prev !in noSpaceAfter
+            if (space && cur.isNotEmpty() && !cur.endsWith(" ")) cur.append(" ")
+            cur.append(tok)
+            prev = tok
+        }
+        flush()
+        return out.map { " ".repeat(depth * INDENT) + it.trim() }
     }
 
     private fun spacingBefore(type: Int): Boolean =
@@ -462,11 +562,10 @@ class PrettyPrinterDoc(
                     ) +
                     (
                         if (ctx.VARCOND().isNotEmpty()) {
-                            group(
-                                ctx.varexplist().concatMap {
-                                    docOf(ctx.VARCOND().first()) + lparen + docOf(it) + rparen + break1
-                                },
-                            ) + hardN()
+                            docOf(ctx.VARCOND().first()) +
+                                parensC {
+                                    group(ctx.varexplist().map { docOf(it) }.join(break1))
+                                } + hardN()
                         } else {
                             empty
                         }
