@@ -117,7 +117,31 @@ abstract class DefaultPage(
             }
         }
 
+    /** Static pages of the generator, always listed in the sidebar. */
+    private val generatorPages =
+        listOf(
+            "index.html" to "Startpage",
+            "tokens.html" to "Token Reference",
+            "varcond.html" to "Variable Conditions",
+            "scripts.html" to "Proof Scripts",
+            "usage.html" to "Usage Index",
+        )
+
     open fun UL.navigation() {
+        details {
+            summary { +"Pages" }
+            ul(classes = "sidebar-nav-pages") {
+                generatorPages.forEach { (href, name) ->
+                    li { a(href) { +name } }
+                }
+                index
+                    .filter { it.type == Symbol.Type.FILE }
+                    .sortedBy { it.displayName }
+                    .forEach { f ->
+                        li { a(f.href) { +f.displayName } }
+                    }
+            }
+        }
         val cat =
             index
                 .asSequence()
@@ -153,8 +177,6 @@ class IndexPage(
             }
         }
     }
-
-    override fun UL.navigation() {}
 
     fun DIV.region(title: Symbol.Type) {
         val types = index.filter { it.type == title }

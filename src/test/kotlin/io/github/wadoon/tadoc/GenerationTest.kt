@@ -101,6 +101,18 @@ class GenerationTest {
     }
 
     @Test
+    fun `every page lists all generated pages in the sidebar`() {
+        val dir = generate()
+        for (page in listOf("index.html", "map.html")) {
+            val html = File(dir, page).readText()
+            assertTrue(html.contains("sidebar-nav-pages"), "$page lacks the page list")
+            assertTrue(html.contains("href=\"tokens.html\""), "$page does not link tokens.html in sidebar")
+            assertTrue(html.contains("href=\"varcond.html\""), "$page does not link varcond.html in sidebar")
+            assertTrue(html.contains("href=\"map.html#FILE-"), "$page does not link map.html in sidebar")
+        }
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))
