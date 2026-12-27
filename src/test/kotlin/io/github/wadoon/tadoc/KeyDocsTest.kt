@@ -121,3 +121,32 @@ class ScriptJsonPageTest {
         assertTrue(auto.href.endsWith("SCRIPT_COMMAND-auto"), auto.href)
     }
 }
+
+class TransformersPageTest {
+    private fun render(): String {
+        val index = Index()
+        val module = TransformersDocModule(index, HashMap())
+        val f = java.nio.file.Files.createTempFile("transformers", ".html").toFile()
+        module.page(f).manifest()
+        return f.readText()
+    }
+
+    @Test
+    fun `transformers render with hash-free anchors`() {
+        val html = render()
+        assertTrue(html.contains("id=\"TRANSFORMER-addCast\""), "missing addCast anchor")
+        assertTrue(!html.contains("id=\"TRANSFORMER-#"), "hash leaked into anchor")
+        assertTrue(html.contains("#addCast"))
+        assertTrue(html.contains("casts the first sub-term"))
+    }
+
+    @Test
+    fun `transformer symbols link to the page`() {
+        val index = Index()
+        TransformersDocModule(index, HashMap()).addToIndex()
+        val s = index.first { it.displayName == "#addCast" }
+        assertEquals("transformers.html", s.url)
+        assertTrue(s.href.endsWith("#TRANSFORMER-addCast"), s.href)
+        assertTrue(s.title?.startsWith("Metaoperator") == true, "title: ${s.title}")
+    }
+}

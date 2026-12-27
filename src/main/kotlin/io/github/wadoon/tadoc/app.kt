@@ -102,6 +102,11 @@ class GenDoc : CliktCommand() {
         }
     }
 
+    val keyDocsFolder by option(
+        "-k", "--key-docs",
+        help = "folder with KeY docs JSON (varconds, script-commands, code-transformers); defaults to the bundled copy",
+    ).file()
+
     val useDefaultClasspath by option("--use-default-classpath").flag()
 
     private val usageIndex: UsageIndex = HashMap()
@@ -118,9 +123,11 @@ class GenDoc : CliktCommand() {
                 }
         }
 
-    private val varcondDoc = VarcondDocModule(symbols,usageIndex)
-    private val tokenDoc = TokenDocModule(symbols, usageIndex)
-    private val scriptDoc = ScriptDocModule(symbols, usageIndex)
+    private val docs by lazy { KeyDocs.load(KeyDocsSource(keyDocsFolder)) }
+    private val varcondDoc by lazy { VarcondDocModule(symbols, usageIndex, docs.varconds) }
+    private val tokenDoc by lazy { TokenDocModule(symbols, usageIndex) }
+    private val scriptDoc by lazy { ScriptDocModule(symbols, usageIndex, docs.scriptCommands) }
+    private val transformerDoc by lazy { TransformersDocModule(symbols, usageIndex, docs.transformers) }
 
 
     override fun run() {
@@ -130,6 +137,7 @@ class GenDoc : CliktCommand() {
         scriptDoc.addToIndex()
         varcondDoc.addToIndex()
         tokenDoc.addToIndex()
+        transformerDoc.addToIndex()
 
         tacletFiles
             .map(::index)
@@ -139,6 +147,7 @@ class GenDoc : CliktCommand() {
         scriptDoc.page(File(outputFolder, "scripts.html")).manifest()
         varcondDoc.page(File(outputFolder, "varcond.html")).manifest()
         tokenDoc.page(File(outputFolder, "tokens.html")).manifest()
+        transformerDoc.page(File(outputFolder, "transformers.html")).manifest()
         generateIndex()
         writeSearchIndex(outputFolder, symbols)
     }

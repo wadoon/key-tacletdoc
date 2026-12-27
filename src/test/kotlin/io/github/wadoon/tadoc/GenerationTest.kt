@@ -134,6 +134,17 @@ class GenerationTest {
     }
 
     @Test
+    fun `transformers page is generated and linked`() {
+        val dir = generate()
+        val page = File(dir, "transformers.html")
+        assertTrue(page.isFile, "transformers.html not generated")
+        assertTrue(page.readText().contains("id=\"TRANSFORMER-addCast\""))
+        val search = File(dir, "search.json").readText()
+        assertTrue(search.contains("\"page\":\"transformers.html\""))
+        assertTrue(File(dir, "index.html").readText().contains("href=\"transformers.html\""))
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))
