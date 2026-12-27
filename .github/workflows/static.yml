@@ -44,8 +44,10 @@ jobs:
           artifact=$(gh api "repos/KeYProject/key/actions/runs/$run_id/artifacts" --jq '.artifacts[] | select(.name=="varcond-script-docs") | .id' | head -1)
           test -n "$artifact"
           gh api "repos/KeYProject/key/actions/artifacts/$artifact/zip" > key-docs.zip
+          rm -rf _key-docs
           mkdir -p _key-docs
           unzip -q key-docs.zip -d _key-docs
+          ls _key-docs/*.json
           ls _key-docs
 
       - name: Set up JDK 21
@@ -60,9 +62,10 @@ jobs:
 
       - name: Generate documentation
         run: |
-          if [ -d _key-docs ]; then
+          if [ -f _key-docs/varconds.json ] && [ -f _key-docs/script-commands.json ] && [ -f _key-docs/code-transformers.json ]; then
             gradle generate -PkeyDocs=_key-docs
           else
+            echo "Using bundled key docs"
             gradle generate
           fi
 

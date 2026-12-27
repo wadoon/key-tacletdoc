@@ -85,10 +85,14 @@ class MetaConstructsPage(
                         div("markdown") { unsafe { +Markdown.render(e.documentation) } }
                     }
                     for (sig in e.signatures) {
-                        for (p in sig.parameters.filter { it.description.isNotBlank() }) {
+                        if (sig.documentation.isNotBlank()) {
+                            div("markdown") { unsafe { +Markdown.render(sig.documentation) } }
+                        }
+                        for (p in sig.parameters.filter { it.type.isNotBlank() && it.description.isNotBlank() }) {
                             div {
-                                code { +"${p.name}: ${p.type}" }
-                                +" — ${p.description}"
+                                code { +parameterLabel(p) }
+                                +" — "
+                                unsafe { +inlineMarkdown(p.description) }
                             }
                         }
                     }

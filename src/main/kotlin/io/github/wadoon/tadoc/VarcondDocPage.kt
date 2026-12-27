@@ -37,6 +37,16 @@ class VarcondDocModule(
     }
 }
 
+/** `name: TYPE`, or just `TYPE` when the parameter has no name. */
+fun parameterLabel(p: KeyParameter): String {
+    val type = if (p.varargs) "${p.type}..." else p.type
+    return if (p.name.isBlank()) type else "${p.name}: $type"
+}
+
+/** Renders a short markdown snippet (parameter description) without its wrapping paragraph. */
+fun inlineMarkdown(text: String): String =
+    Markdown.render(text.trim()).trim().removePrefix("<p>").removeSuffix("</p>")
+
 class VarcondDocPage(
     target: File,
     index: Index,
@@ -61,17 +71,22 @@ class VarcondDocPage(
             ul {
                 meta.signatures.forEach { sig ->
                     li {
-                        val arguments = sig.parameters.joinToString(", ") { "${it.name}${it.type}".trim() }
+                        val params = sig.parameters.filter { it.type.isNotBlank() }
+                        val arguments = params.joinToString(", ") { "${parameterLabel(it)}" }
                         div { code { +"${meta.name}($arguments)" } }
                         if (sig.negated) {
                             div { code { +"\\not${meta.name}($arguments)" } }
                         }
-                        if (sig.parameters.any { it.description.isNotBlank() }) {
+                        if (sig.documentation.isNotBlank()) {
+                            div("markdown") { unsafe { +Markdown.render(sig.documentation) } }
+                        }
+                        if (params.any { it.description.isNotBlank() }) {
                             ul {
-                                sig.parameters.filter { it.description.isNotBlank() }.forEach { p ->
+                                params.filter { it.description.isNotBlank() }.forEach { p ->
                                     li {
-                                        code { +"${p.name}: ${p.type}" }
-                                        +" — ${p.description}"
+                                        code { +parameterLabel(p) }
+                                        +" — "
+                                        unsafe { +inlineMarkdown(p.description) }
                                     }
                                 }
                             }

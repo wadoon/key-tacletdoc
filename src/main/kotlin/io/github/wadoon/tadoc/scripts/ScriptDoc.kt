@@ -28,6 +28,8 @@ import io.github.wadoon.tadoc.KeySignature
 import io.github.wadoon.tadoc.Markdown
 import io.github.wadoon.tadoc.Symbol
 import io.github.wadoon.tadoc.UsageIndex
+import io.github.wadoon.tadoc.inlineMarkdown
+import io.github.wadoon.tadoc.parameterLabel
 import kotlinx.html.*
 import java.io.File
 import java.util.*
@@ -105,6 +107,9 @@ class ScriptDoc(
         div {
             for (sig in c.signatures) {
                 div("synopsis") { code { +synopsis(c.name, sig) } }
+                if (sig.documentation.isNotBlank()) {
+                    div("markdown") { unsafe { +Markdown.render(sig.documentation) } }
+                }
             }
             if (c.documentation.isNotBlank()) {
                 div {
@@ -133,7 +138,11 @@ class ScriptDoc(
                                         +" (varargs)"
                                     }
                                 }
-                                div { +(a.description.ifBlank { " not available" }) }
+                                if (a.description.isBlank()) {
+                                    div { +" not available" }
+                                } else {
+                                    div { unsafe { +inlineMarkdown(a.description) } }
+                                }
                             }
                         }
                     }
@@ -146,13 +155,18 @@ class ScriptDoc(
         name: String,
         sig: KeySignature,
     ): String {
+        val positional =
+            sig.parameters
+                .filter { it.kind == "positional" }
+                .sortedBy { it.position ?: Int.MAX_VALUE }
+        val flags = sig.parameters.filter { it.kind == "flag" }
+        val options = sig.parameters.filter { it.kind != "positional" && it.kind != "flag" }
         val parts =
-            sig.parameters.map { a ->
-                val arg = "${a.name}: ${a.type}"
+            (positional + flags + options).map { a ->
                 when {
-                    a.varargs -> "<$arg...>"
-                    !a.required -> "[$arg]"
-                    else -> arg
+                    a.kind == "flag" -> "[${a.name}]"
+                    a.required -> parameterLabel(a)
+                    else -> "[${parameterLabel(a)}]"
                 }
             }
         return if (parts.isEmpty()) name else "$name ${parts.joinToString(" ")}"
@@ -161,7 +175,6 @@ class ScriptDoc(
     private fun DIV.writeCommands() {
         val byCategory =
             commands
-                .filter { it.name !in FORBBIDEN_COMMANDS }
                 .groupBy { it.category ?: "Other" }
                 .toSortedMap()
         div {
@@ -178,7 +191,4 @@ class ScriptDoc(
         }
     }
 
-    companion object {
-        private val FORBBIDEN_COMMANDS = setOf("exit", "focus", "javascrpt", "leave", "let")
-    }
 }

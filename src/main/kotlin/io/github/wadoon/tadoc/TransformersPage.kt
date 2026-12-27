@@ -61,12 +61,17 @@ class TransformersPage(
                         ul {
                             for (sig in e.signatures) {
                                 li {
-                                    val args = sig.parameters.joinToString(", ") { "${it.name}: ${it.type}" }
+                                    val params = sig.parameters.filter { it.type.isNotBlank() }
+                                    val args = params.joinToString(", ") { parameterLabel(it) }
                                     div { code { +"${e.name}($args)" } }
-                                    for (p in sig.parameters.filter { it.description.isNotBlank() }) {
+                                    if (sig.documentation.isNotBlank()) {
+                                        div("markdown") { unsafe { +Markdown.render(sig.documentation) } }
+                                    }
+                                    for (p in params.filter { it.description.isNotBlank() }) {
                                         div {
-                                            code { +"${p.name}: ${p.type}" }
-                                            +" — ${p.description}"
+                                            code { +parameterLabel(p) }
+                                            +" — "
+                                            unsafe { +inlineMarkdown(p.description) }
                                         }
                                     }
                                 }

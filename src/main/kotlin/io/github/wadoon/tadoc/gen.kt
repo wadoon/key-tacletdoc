@@ -185,7 +185,7 @@ open class Symbol(
             page: String,
             text: String,
             ctx: Any? = null,
-        ) = Symbol(text, page, text, Type.TRANSFORMER, ctx)
+        ) = Symbol(text, page, text.removePrefix("#"), Type.TRANSFORMER, ctx)
 
         fun file(
             self: String,

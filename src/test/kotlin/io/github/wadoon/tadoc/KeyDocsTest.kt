@@ -46,6 +46,16 @@ class KeyDocsTest {
         }
         assertTrue(ex.message!!.contains("varconds.json"))
     }
+
+    @Test
+    fun `malformed json names the file in the error`() {
+        val dir = java.nio.file.Files.createTempDirectory("keydocs-bad").toFile()
+        File(dir, "varconds.json").writeText("{ this is not json")
+        File(dir, "script-commands.json").writeText("[]")
+        File(dir, "code-transformers.json").writeText("[]")
+        val ex = assertThrows<IllegalStateException> { KeyDocs.load(KeyDocsSource(dir)) }
+        assertTrue(ex.message!!.contains("varconds.json"), "error lacks file name: ${ex.message}")
+    }
 }
 
 class VarcondJsonPageTest {
@@ -69,6 +79,9 @@ class VarcondJsonPageTest {
     fun `negated signatures show the not variant`() {
         val html = render()
         assertTrue(html.contains("\\not\\containsAssignment"), "negated variant missing")
+        assertTrue(html.contains("\\containsAssignment(x: VARIABLE)"), "signature syntax broken")
+        assertTrue(html.contains("\\not\\containsAssignment(x: VARIABLE)"), "negated signature syntax broken")
+        assertFalse(html.contains("negated</code>"), "constructor pseudo-parameter rendered")
     }
 
     @Test
@@ -102,6 +115,17 @@ class ScriptJsonPageTest {
         assertTrue(html.contains("The message to be printed"), "parameter description missing")
         assertTrue(Regex("<code>echo message: String</code>").containsMatchIn(html), "synopsis missing")
         assertTrue(html.contains("AutoCommand invokes the automatic strategy"))
+    }
+
+    @Test
+    fun `all script commands are rendered and indexed`() {
+        val html = render()
+        for (name in listOf("exit", "focus", "leave", "let", "javascript")) {
+            assertTrue(html.contains("id=\"SCRIPT_COMMAND-$name\""), "missing section $name")
+        }
+        assertTrue(html.contains("[all]"), "flag argument not bracketed: synopsis")
+        val section = html.substringAfter("id=\"SCRIPT_COMMAND-tryclose\"").substringBefore("</section>")
+        assertTrue(section.contains("branch: String"), "positional before options: $section")
     }
 
     @Test

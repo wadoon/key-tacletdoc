@@ -173,6 +173,23 @@ class GenerationTest {
     }
 
     @Test
+    fun `reference page links resolve to anchors`() {
+        val dir = generate()
+        val anchors = HashMap<String, Set<String>>()
+        for (page in listOf("varcond.html", "scripts.html", "transformers.html", "meta-constructs.html")) {
+            anchors[page] =
+                Regex("id=\"([^\"]+)\"").findAll(File(dir, page).readText()).map { it.groupValues[1] }.toSet()
+        }
+        for (file in dir.listFiles { f -> f.name.endsWith(".html") }!!) {
+            val html = file.readText()
+            for (m in Regex("href=\"(varcond|scripts|transformers|meta-constructs)\\.html#([^\"]+)\"").findAll(html)) {
+                val page = "${m.groupValues[1]}.html"
+                assertTrue(m.groupValues[2] in anchors[page]!!, "${file.name} links dangling $page#${m.groupValues[2]}")
+            }
+        }
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))

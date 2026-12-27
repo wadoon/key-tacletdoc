@@ -60,10 +60,19 @@ class KeyDocsSource(
 object KeyDocs {
     fun load(source: KeyDocsSource): KeyDocSet =
         KeyDocSet(
-            varconds = parseKeyDocs(source.read("varconds.json")),
-            scriptCommands = parseKeyDocs(source.read("script-commands.json")),
-            transformers = parseKeyDocs(source.read("code-transformers.json")),
+            varconds = loadOne(source, "varconds.json"),
+            scriptCommands = loadOne(source, "script-commands.json"),
+            transformers = loadOne(source, "code-transformers.json"),
         )
+
+    private fun loadOne(source: KeyDocsSource, name: String): List<KeyDocEntry> {
+        val text = source.read(name)
+        return try {
+            parseKeyDocs(text)
+        } catch (e: Exception) {
+            throw IllegalStateException("key docs: cannot parse $name: ${e.message}", e)
+        }
+    }
 }
 
 private fun JsonObject.str(key: String): String? =
