@@ -166,6 +166,13 @@ class GenerationTest {
     }
 
     @Test
+    fun `content width is bounded`() {
+        val dir = generate()
+        val css = File(dir, "style.css").readText()
+        assertTrue(Regex("\\.content\\s*\\{[^}]*max-width").containsMatchIn(css), "style.css lacks .content max-width")
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))
