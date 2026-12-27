@@ -353,20 +353,24 @@ class FileVisitor(
             symbol = index.lookup(s)!!
             tagConsumer.div("doc sort") {
                 h3("sort") {
-                    id = symbol.anchor
-                    +s.text
+                    withAnchor(symbol, s.text)
                 }
                 printDefinition(ctx)
             }
         }
     }
 
+    private fun H3.withAnchor(symbol: Symbol, name: String) {
+        id = symbol.anchor
+        +name
+        a("#${symbol.anchor}", classes = "anchor") { +"#" }
+    }
+
     override fun visitTransform_decl(ctx: JavaKeYParser.Transform_declContext) {
         symbol = index.lookup(ctx)!!
         tagConsumer.div("doc transformer") {
             h3("transformer") {
-                id = symbol.anchor
-                +ctx.trans_name.text
+                withAnchor(symbol, ctx.trans_name.text)
             }
             printDefinition(ctx)
         }
@@ -386,8 +390,7 @@ class FileVisitor(
         symbol = index.lookup(ctx)!!
         tagConsumer.div("doc predicate") {
             h3("sort") {
-                id = symbol.anchor
-                +ctx.pred_name.text
+                withAnchor(symbol, ctx.pred_name.text)
             }
             printDefinition(ctx)
         }
@@ -404,6 +407,9 @@ class FileVisitor(
             h3 {
                 id = symbol?.anchor ?: ""
                 +ctx.func_name.text
+                if (symbol != null) {
+                    a("#${symbol.anchor}", classes = "anchor") { +"#" }
+                }
             }
             markdown(ctx.DOC_COMMENT()?.symbol)
             printDefinition(ctx)
@@ -502,8 +508,7 @@ class FileVisitor(
         symbol = index.lookup(ctx)!!
         tagConsumer.div("doc taclet") {
             h3("taclet") {
-                id = symbol.anchor
-                +ctx.name.text
+                withAnchor(symbol, ctx.name.text)
             }
             printDefinition(ctx)
         }
@@ -511,6 +516,11 @@ class FileVisitor(
 
     private fun DIV.printDefinition(ctx: ParserRuleContext) {
         div("raw") {
+            button(classes = "copy") {
+                type = ButtonType.button
+                title = "Copy definition"
+                +"⧉"
+            }
             code {
                 unsafe { +ctx.accept(printer) }
             }

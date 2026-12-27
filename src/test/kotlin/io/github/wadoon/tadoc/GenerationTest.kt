@@ -44,4 +44,12 @@ class GenerationTest {
         assertTrue(html.contains("<details"))
         assertTrue(html.contains("<summary>"))
     }
+
+    @Test
+    fun `definitions have anchor permalinks and copy buttons`() {
+        val html = File(generate(), "map.html").readText()
+        assertTrue(html.contains("""class="anchor""""))
+        assertTrue(html.contains("""button class="copy""""))
+        assertTrue(html.contains("""href="#SORT-Free""""))
+    }
 }
