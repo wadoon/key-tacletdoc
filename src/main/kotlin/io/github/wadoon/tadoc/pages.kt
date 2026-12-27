@@ -106,6 +106,7 @@ abstract class DefaultPage(
                             a(classes = "pure-button", href = "meta-constructs.html") { +"Meta-Constructs" }
                             a(classes = "pure-button", href = "usage.html") { +"Usage Index" }
                             a(classes = "pure-button", href = "https://key-project.org/docs/") { +"KeY Docs" }
+                            a(classes = "pure-button", href = "https://javadoc.io/doc/org.key-project/key.core") { +"Javadoc" }
                         }
                     }
                 }

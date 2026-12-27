@@ -210,6 +210,13 @@ class GenerationTest {
     }
 
     @Test
+    fun `sidebar links to the KeY Javadoc`() {
+        val html = File(generate(), "index.html").readText()
+        assertTrue(html.contains("href=\"https://javadoc.io/doc/org.key-project/key.core\""))
+        assertTrue(html.contains(">Javadoc<"))
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))
