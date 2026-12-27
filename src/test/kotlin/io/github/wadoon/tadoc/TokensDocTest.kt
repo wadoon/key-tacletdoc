@@ -108,7 +108,10 @@ class TokenAliasTest {
 }
 
 class TokensPageTest {
-    private fun renderedPage(md: String = sampleMd): String {
+    private val realDoc: String =
+        TokenDocModule::class.java.getResourceAsStream("/docs/tokens.md")!!.use { it.readBytes().decodeToString() }
+
+    private fun renderedPage(md: String = realDoc): String {
         val index = Index()
         val cats = parseTokensDoc(md, literalToSymbolic())
         val f = java.nio.file.Files.createTempFile("tokens", ".html").toFile()
@@ -118,9 +121,7 @@ class TokensPageTest {
 
     @Test
     fun `real reference describes every referenced token`() {
-        val html = renderedPage(TokenDocModule(Index(), HashMap()).let { parseTokensDoc(
-            TokenDocModule::class.java.getResourceAsStream("/docs/tokens.md")!!.use { it.readBytes().decodeToString() },
-            literalToSymbolic()) })
+        val html = renderedPage(realDoc)
         for ((_, sym) in referencedTokenSymbols()) {
             assertTrue(html.contains("id=\"Token-$sym\""), "missing anchor Token-$sym")
         }
