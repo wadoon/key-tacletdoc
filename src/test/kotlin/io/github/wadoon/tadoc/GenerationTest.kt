@@ -39,6 +39,14 @@ class GenerationTest {
     }
 
     @Test
+    fun `search widget is labelled and exposes listbox semantics`() {
+        val html = File(generate(), "index.html").readText()
+        assertTrue(html.contains("""aria-label="Search symbols""""))
+        assertTrue(html.contains("""role="combobox""""))
+        assertTrue(html.contains("""role="listbox""""))
+    }
+
+    @Test
     fun `sidebar nav uses collapsible details groups`() {
         val html = File(generate(), "map.html").readText()
         assertTrue(html.contains("<details"))

@@ -28,8 +28,8 @@
   const esc = (s) => s.replace(/[&<>"']/g, (c) =>
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const badge = (t) => `<span class="symbol ${t.toLowerCase()}">${t}</span>`;
-  const link = (e) =>
-    `<a href="${esc(e.page)}${e.anchor ? "#" + esc(e.anchor) : ""}" class="search-hit">${badge(e.type)} ${esc(e.name)}</a>`;
+  const link = (e, i) =>
+    `<a id="search-hit-${i}" role="option" href="${esc(e.page)}${e.anchor ? "#" + esc(e.anchor) : ""}" class="search-hit">${badge(e.type)} ${esc(e.name)}</a>`;
 
   function render(q) {
     if (!entries) return;
@@ -40,13 +40,20 @@
       : [];
     selected = -1;
     out.innerHTML = results.map(link).join("");
+    box.setAttribute("aria-expanded", results.length ? "true" : "false");
+    box.removeAttribute("aria-activedescendant");
   }
 
   function move(d) {
     if (!results.length) return;
     selected = (selected + d + results.length) % results.length;
-    [...out.querySelectorAll("a")].forEach((a, i) =>
-      a.classList.toggle("selected", i === selected));
+    [...out.querySelectorAll("a")].forEach((a, i) => {
+      a.classList.toggle("selected", i === selected);
+      if (i === selected) {
+        a.scrollIntoView({ block: "nearest" });
+        box.setAttribute("aria-activedescendant", a.id);
+      }
+    });
   }
 
   fetch("search.json")

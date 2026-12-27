@@ -87,9 +87,15 @@ abstract class DefaultPage(
                     id = "search"
                     placeholder = "Search ( / )"
                     attributes["autocomplete"] = "off"
+                    attributes["aria-label"] = "Search symbols"
+                    attributes["role"] = "combobox"
+                    attributes["aria-expanded"] = "false"
+                    attributes["aria-controls"] = "search-results"
                 }
                 div {
                     id = "search-results"
+                    attributes["role"] = "listbox"
+                    attributes["aria-label"] = "Search results"
                 }
 
                 nav("nav") {
