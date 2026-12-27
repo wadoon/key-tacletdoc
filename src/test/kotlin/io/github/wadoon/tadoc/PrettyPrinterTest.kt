@@ -175,6 +175,7 @@ class DeclRenderingTest {
         (0..lexer.vocabulary.maxTokenType)
             .filter { lexer.vocabulary.getLiteralName(it) != null }
             .forEach { t -> lexer.vocabulary.getSymbolicName(t)?.let { n -> index += Symbol.token(n, t) } }
+        TokenDocModule(index, HashMap()).addToIndex()
         val ctx = ParsingFacade.getParseRuleContext(ParsingFacade.parseFile(f))
         ctx.accept(Indexer("decls.html", index))
         val out = pretty(ctx, index, index.first(), HashMap(), true)
