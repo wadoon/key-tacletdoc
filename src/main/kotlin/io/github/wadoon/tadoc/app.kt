@@ -128,6 +128,9 @@ class GenDoc : CliktCommand() {
     private val tokenDoc by lazy { TokenDocModule(symbols, usageIndex) }
     private val scriptDoc by lazy { ScriptDocModule(symbols, usageIndex, docs.scriptCommands) }
     private val transformerDoc by lazy { TransformersDocModule(symbols, usageIndex, docs.transformers) }
+    private val metaConstructDoc by lazy {
+        MetaConstructsDocModule(symbols, usageIndex, docs.transformers.filter { it.name in termMetaConstructNames })
+    }
 
 
     override fun run() {
@@ -138,6 +141,7 @@ class GenDoc : CliktCommand() {
         varcondDoc.addToIndex()
         tokenDoc.addToIndex()
         transformerDoc.addToIndex()
+        metaConstructDoc.addToIndex()
 
         tacletFiles
             .map(::index)
@@ -148,6 +152,7 @@ class GenDoc : CliktCommand() {
         varcondDoc.page(File(outputFolder, "varcond.html")).manifest()
         tokenDoc.page(File(outputFolder, "tokens.html")).manifest()
         transformerDoc.page(File(outputFolder, "transformers.html")).manifest()
+        metaConstructDoc.page(File(outputFolder, "meta-constructs.html")).manifest()
         generateIndex()
         writeSearchIndex(outputFolder, symbols)
     }

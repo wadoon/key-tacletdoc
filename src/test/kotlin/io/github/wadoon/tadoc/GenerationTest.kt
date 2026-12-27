@@ -145,6 +145,27 @@ class GenerationTest {
     }
 
     @Test
+    fun `meta-constructs page is generated and linked`() {
+        val dir = generate()
+        val page = File(dir, "meta-constructs.html")
+        assertTrue(page.isFile, "meta-constructs.html not generated")
+        val html = page.readText()
+        assertTrue(html.contains("id=\"META_CONSTRUCT-add\""))
+        assertTrue(html.contains("id=\"META_CONSTRUCT-sub\""))
+        assertTrue(!html.contains("id=\"META_CONSTRUCT-#"))
+        val search = File(dir, "search.json").readText()
+        assertTrue(search.contains("\"page\":\"meta-constructs.html\""))
+        assertTrue(File(dir, "index.html").readText().contains("href=\"meta-constructs.html\""))
+    }
+
+    @Test
+    fun `documentation blocks get the orange bar from the stylesheet`() {
+        val dir = generate()
+        val css = File(dir, "style.css").readText()
+        assertTrue(Regex("\\.doc\\s*\\{[^}]*border-left[^}]*orange").containsMatchIn(css), "style.css lacks .doc orange bar")
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))

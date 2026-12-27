@@ -103,6 +103,7 @@ abstract class DefaultPage(
                             a(classes = "pure-button", href = "index.html") { +"Startpage" }
                             a(classes = "pure-button", href = "tokens.html") { +"Token Reference" }
                             a(classes = "pure-button", href = "transformers.html") { +"Code Transformers" }
+                            a(classes = "pure-button", href = "meta-constructs.html") { +"Meta-Constructs" }
                             a(classes = "pure-button", href = "usage.html") { +"Usage Index" }
                             a(classes = "pure-button", href = "https://key-project.org/docs/") { +"KeY Docs" }
                         }
@@ -124,6 +125,7 @@ abstract class DefaultPage(
             "index.html" to "Startpage",
             "tokens.html" to "Token Reference",
             "transformers.html" to "Code Transformers",
+            "meta-constructs.html" to "Meta-Constructs",
             "varcond.html" to "Variable Conditions",
             "scripts.html" to "Proof Scripts",
             "usage.html" to "Usage Index",

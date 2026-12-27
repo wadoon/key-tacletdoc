@@ -100,6 +100,7 @@ class ScriptJsonPageTest {
             assertTrue(html.contains(">${cat}<") || html.contains(cat), "missing category $cat")
         }
         assertTrue(html.contains("The message to be printed"), "parameter description missing")
+        assertTrue(Regex("<code>echo message: String</code>").containsMatchIn(html), "synopsis missing")
         assertTrue(html.contains("AutoCommand invokes the automatic strategy"))
     }
 

@@ -996,7 +996,9 @@ its value is taken in.
 
 ### #
 
-**Syntax:** `#se`, `#allmodal`
+**Syntax:** `#se`, `#allmodal`; also `#name(args)` for a
+[meta-construct](meta-constructs.html) application
 
 **Semantics:** Prefix of every schema variable; the rest of the name is its
-declaration name.
+declaration name. In terms, `#name(...)` invokes a meta-construct (fixed
+KeY command), see the [Meta-Constructs](meta-constructs.html) reference.

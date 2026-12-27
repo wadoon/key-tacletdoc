@@ -130,6 +130,7 @@ open class Symbol(
         PREDICATE("Predicates"),
         FUNCTION("Functions"),
         TRANSFORMER("Transformers"),
+        META_CONSTRUCT("Meta-Constructs"),
         RULESET("Rulesets"),
         TACLET("Taclets"),
         CONTRACT("Contracts"),

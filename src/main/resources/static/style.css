@@ -291,6 +291,10 @@ a:focus {
 }
 
 /* ---- 7. markdown quotes ---- */
+.doc {
+    padding-left: 1ex;
+    border-left: 0.5in solid orange;
+}
 .markdown {
     padding-left: 1em;
     border-left: 4px var(--accent) solid;

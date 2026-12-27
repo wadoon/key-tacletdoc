@@ -69,7 +69,6 @@ class ScriptDoc(
                 +
                     """
                     .synopsis { background: lightgray; }
-                    .doc { border-left: solid .5in orange; padding-left:1ex;}
                     .deprecated { color: #a00; font-weight: bold; }
                     """.trimIndent()
             }
@@ -105,7 +104,7 @@ class ScriptDoc(
         }
         div {
             for (sig in c.signatures) {
-                div("synopsis") { code { synopsis(c.name, sig) } }
+                div("synopsis") { code { +synopsis(c.name, sig) } }
             }
             if (c.documentation.isNotBlank()) {
                 div {
