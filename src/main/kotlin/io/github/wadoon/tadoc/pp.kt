@@ -184,24 +184,50 @@ class PrettyPrinterDoc(
             }
         }
         if (open < 0) {
-            val plain = text
-            return fancystring(htmlEscape(plain), plain.length)
+            val plain = htmlEscape(text)
+            return emit(fancystring(plain, text.length), t.type, text.length)
         }
-        val prefix = body.substring(0, open)
+        val prefix = body.substring(0, open).trim().replace(Regex("\\s+"), "")
         val prog = body.substring(open + 1, close)
-        val lines = prettyProgram(prog)
-        val inline = lines.size == 1 && lines[0].length + prefix.length + suffix.length <= 70
-        val visible =
-            prefix.length + 1 + lines.sumOf { it.length + 2 } + 1 + suffix.length
-        val html =
-            htmlEscape(prefix) + "{" +
-                lines.joinToString("\n") { htmlEscape(it) } +
-                "}" + htmlEscape(suffix)
-        return if (inline) {
-            fancystring(html.replace("\n", " "), visible - lines.size + 1)
-        } else {
-            fancystring(html, visible)
+        val lines = prettyProgram(prog).ifEmpty { listOf("") }
+        // single-line programs that fit (including surrounding syntax) stay inline
+        val inline = lines.size == 1 && lines[0].length + prefix.length + suffix.length <= 65
+        if (inline) {
+            val html = htmlEscape(prefix) + "{" + htmlEscape(lines[0]) + "}" + htmlEscape(suffix)
+            val visible = prefix.length + 1 + lines[0].length + 1 + suffix.length
+            return emit(fancystring(html, visible), t.type, visible)
         }
+        sawMultilineModality = true
+        if (lines.size == 1) {
+            // one long statement: keyword line, program block line, closing line
+            val block = "{" + lines[0] + "}"
+            val visible = prefix.length + block.length + suffix.length
+            val doc =
+                fancystring(htmlEscape(prefix), prefix.length) +
+                    nest(
+                        INDENT,
+                        hardline + fancystring(htmlEscape(block), block.length) +
+                            hardline + fancystring(htmlEscape(suffix), suffix.length),
+                    )
+            return emit(doc, t.type, visible)
+        }
+        // multi-line modality: open/close lines on their own lines, statements indented
+        val elided = lines.first() == ".." || lines.first().startsWith(".. ")
+        val bodyLines = lines.toMutableList()
+        if (elided) bodyLines[0] = bodyLines[0].removePrefix(".. ").trimStart()
+        if (bodyLines.first().isEmpty() && bodyLines.size > 1) bodyLines.removeAt(0)
+        bodyLines[bodyLines.lastIndex] = bodyLines.last() + "}"
+        val openHtml = htmlEscape(prefix) + "{" + (if (elided) ".." else "")
+        val visible = openHtml.length + bodyLines.sumOf { it.length + 1 } + suffix.length
+        val bodyDoc =
+            bodyLines
+                .map { fancystring(htmlEscape(it), it.length) }
+                .reduce { a, b -> a + hardline + b }
+        val doc =
+            fancystring(openHtml, openHtml.length) +
+                nest(INDENT, hardline + bodyDoc) +
+                hardline + fancystring(htmlEscape(suffix), suffix.length)
+        return emit(doc, t.type, visible)
     }
 
     /** Canonicalizes Java program text: statement per line, brace-depth indent,
@@ -212,7 +238,7 @@ class PrettyPrinterDoc(
                 .findAll(src)
                 .map { it.value }
                 .toList()
-        val noSpaceBefore = setOf(";", ",", ")", "]", ".", "::", "@")
+        val noSpaceBefore = setOf(";", ",", ")", "]", "[", ".", "::", "@")
         val noSpaceAfter = setOf("(", "[", ".", "::", "@", "!")
         val openParenKeywords = setOf("if", "for", "while", "switch", "catch", "synchronized", "return")
         val out = mutableListOf<String>()
@@ -426,7 +452,12 @@ class PrettyPrinterDoc(
         docOf(ctx.SCHEMAVARIABLES()) +
             bblock(
                 {
-                ctx.one_schema_var_decl().map { docOf(it) }.join(break0)
+                ctx.one_schema_var_decl()
+                    .map {
+                        lineStart = true
+                        docOf(it)
+                    }
+                    .join(break0)
             },
             )
 
@@ -466,12 +497,37 @@ class PrettyPrinterDoc(
         return r
     }
 
+    /** Set when a clause contains a multi-line modality (forces \escape parens to break). */
+    private var sawMultilineModality = false
+
+    /** parens that break around multi-line modality content. */
+    private fun replacewithParens(d: () -> Document): Document {
+        lineStart = false
+        prevType = JavaKeYLexer.LPAREN
+        val saved = sawMultilineModality
+        sawMultilineModality = false
+        val inner = d()
+        val multi = sawMultilineModality
+        sawMultilineModality = saved
+        prevType = JavaKeYLexer.RPAREN
+        return if (multi) {
+            lparen + nest(INDENT, hardline + inner) + hardline + rparen
+        } else {
+            lparen + nest(INDENT, group(inner)) + rparen
+        }
+    }
+
     override fun visitPred_decls(ctx: JavaKeYParser.Pred_declsContext): Document =
         docOf(ctx.PREDICATES()) +
             bblock(
                 {
                 indent(
-                    ctx.pred_decl().map { docOf(it) }.join(hardline),
+                    ctx.pred_decl()
+                        .map {
+                            lineStart = true
+                            docOf(it)
+                        }
+                        .join(hardline),
                 )
             },
             )
@@ -484,7 +540,12 @@ class PrettyPrinterDoc(
         docOf(ctx.FUNCTIONS()) +
             bblock(
                 {
-                ctx.func_decl().map { docOf(it) }.join(hardline)
+                ctx.func_decl()
+                    .map {
+                        lineStart = true
+                        docOf(it)
+                    }
+                    .join(hardline)
             },
             )
 
@@ -677,9 +738,9 @@ class PrettyPrinterDoc(
                             empty
                         }
                     ) +
-                    nest(INDENT, docOf(ctx.goalspecs())) +
+                    docOf(ctx.goalspecs()) +
                         (if (ctx.modifiers().children?.isNotEmpty() == true) {
-                            hardN() + nest(INDENT, docOf(ctx.modifiers()))
+                            hardN() + docOf(ctx.modifiers())
                         } else {
                             empty
                         })
@@ -687,11 +748,15 @@ class PrettyPrinterDoc(
 
     override fun visitModifiers(ctx: JavaKeYParser.ModifiersContext): Document {
         val parts = mutableListOf<Document>()
-        ctx.rulesets().forEach { parts.add(docOf(it)) }
-        ctx.NONINTERACTIVE().firstOrNull()?.let { parts.add(docOf(it)) }
-        ctx.dname?.let { parts.add(docOf(ctx.DISPLAYNAME().first()) + accept(ctx.dname)) }
-        ctx.htext?.let { parts.add(docOf(ctx.HELPTEXT().first()) + space + accept(it)) }
-        ctx.triggers().forEach { parts.add(accept(it)) }
+        fun part(build: () -> Document): Document {
+            lineStart = true
+            return build()
+        }
+        ctx.rulesets().forEach { parts.add(part { docOf(it) }) }
+        ctx.NONINTERACTIVE().firstOrNull()?.let { parts.add(part { docOf(it) }) }
+        ctx.dname?.let { parts.add(part { docOf(ctx.DISPLAYNAME().first()) + accept(ctx.dname) }) }
+        ctx.htext?.let { parts.add(part { docOf(ctx.HELPTEXT().first()) + space + accept(it) }) }
+        ctx.triggers().forEach { parts.add(part { accept(it) }) }
         return if (parts.isEmpty()) empty else parts.reduce { a, b -> a + hardN() + b }
     }
 
@@ -737,7 +802,7 @@ class PrettyPrinterDoc(
         val body =
             when {
                 ctx.rwObj != null ->
-                    docOf(ctx.rwObj.REPLACEWITH()) + parensC {nest(INDENT, group(accept(ctx.rwObj.o)))}
+                    docOf(ctx.rwObj.REPLACEWITH()) + replacewithParens { accept(ctx.rwObj.o) }
                 ctx.addSeq != null ->
                     docOf(ctx.addSeq.ADD()) + parensC {nest(INDENT, group(accept(ctx.addSeq.s)))}
                 ctx.addRList != null ->

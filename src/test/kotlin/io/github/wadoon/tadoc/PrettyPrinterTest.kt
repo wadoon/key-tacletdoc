@@ -55,9 +55,9 @@ class PrettyPrinterTest {
     fun `no space before closers and commas`() {
         val out = prettyFile("javaRules.key")
         val flat = out.replace(Regex("<[^>]+>"), "")
-        assertFalse(flat.contains(" )"), flat.lines().filter { it.contains(" )") }.take(3).toString())
-        assertFalse(flat.contains(" ,"), flat.lines().filter { it.contains(" ,") }.take(3).toString())
-        assertFalse(flat.contains("( "), flat.lines().filter { it.contains("( ") }.take(3).toString())
+        assertFalse(Regex("\\S \\)").containsMatchIn(flat), flat.lines().filter { Regex("\\S \\)").containsMatchIn(it) }.take(3).toString())
+        assertFalse(Regex("\\S ,").containsMatchIn(flat), flat.lines().filter { Regex("\\S ,").containsMatchIn(it) }.take(3).toString())
+        assertFalse(Regex("\\( \\S").containsMatchIn(flat), flat.lines().filter { Regex("\\( \\S").containsMatchIn(it) }.take(3).toString())
     }
 
     @Test
@@ -88,7 +88,34 @@ class PrettyPrinterTest {
         assertTrue(out.contains("#loc = #se; ..."), out)
         // multi-statement program renders statement per line:
         // {.. #typeof(#nse) #v0=#nse; return #v0; ...}
-        assertTrue(out.contains("\nreturn #v0;"), out)
+        assertTrue(Regex("\n\\s*return #v0;").containsMatchIn(out), out)
+    }
+
+    @Test
+    fun `multi-line modality puts open and close on their own lines`() {
+        val out = prettyFile("javaRules.key").replace(Regex("<[^>]+>"), "")
+        val expected =
+            listOf(
+                "    \\replacewith(",
+                "      \\modality{#allmodal}{..",
+                "        #typeof(#nse) #v0 = #nse;",
+                "        return #v0; ...}",
+                "      \\endmodality(post)",
+                "    )",
+            ).joinToString("\n")
+        assertTrue(out.contains(expected), out.lines().filter { it.contains("modality") }.take(8).toString())
+    }
+
+    @Test
+    fun `modifiers align with the other taclet clauses`() {
+        val lines = prettyFile("javaRules.key").replace(Regex("<[^>]+>"), "").lines()
+        val heur = lines.indexOfFirst { it.contains("\\heuristics(simplify_prog)") }
+        val disp = lines.indexOfFirst { it.contains("\\displayname") }
+        assertTrue(heur >= 0 && disp > heur, "clauses missing")
+        val heurIndent = lines[heur].takeWhile { it == ' ' }.length
+        val dispIndent = lines[disp].takeWhile { it == ' ' }.length
+        assertTrue(heurIndent == dispIndent, "displayname indent $dispIndent != heuristics indent $heurIndent")
+        assertTrue(heurIndent < 6, "over-indented modifiers: $heurIndent")
     }
 }
 
