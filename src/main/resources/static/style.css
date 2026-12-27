@@ -363,7 +363,12 @@ a:focus {
 
 .raw code a.token {
     color: var(--accent);
-    text-decoration: underline;
+    text-decoration: none;
+}
+
+.raw code a:hover,
+.raw code a:focus {
+    text-decoration: none;
 }
 
 .raw small {

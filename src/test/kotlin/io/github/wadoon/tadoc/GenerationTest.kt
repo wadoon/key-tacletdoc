@@ -190,6 +190,14 @@ class GenerationTest {
     }
 
     @Test
+    fun `links in pretty-printed code are not underlined`() {
+        val dir = generate()
+        val css = File(dir, "style.css").readText()
+        assertTrue(Regex("\\.raw code a\\.token\\s*\\{[^}]*text-decoration:\\s*none").containsMatchIn(css), "token links underlined")
+        assertTrue(Regex("\\.raw code a:hover[^{]*\\{[^}]*text-decoration:\\s*none").containsMatchIn(css), "hover underlines token links")
+    }
+
+    @Test
     fun `pages have no footer`() {
         val html = File(generate(), "map.html").readText()
         assertFalse(html.contains("class=\"footer\""))
